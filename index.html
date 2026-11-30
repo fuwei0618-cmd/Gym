@@ -772,12 +772,68 @@ function paintT(){
     $("#tphase").textContent=T.mode==="rest"?(T.running?"休息中":T.left<=0?"時間到":"準備"):`${T.phase==="work"?"運動":"休息"}・第 ${T.round} / ${T.rounds} 輪`;
     $("#tgo").textContent=T.running?"暫停":"開始";}
 }
+
+/* ---------- 次數倒數（節拍可隨時加快減慢） ---------- */
+const R=Object.assign({total:20,sets:2,rest:30,pace:3,sides:false,split:true,manual:false},(()=>{try{return JSON.parse(localStorage.getItem("repTimer")||"{}")}catch(e){return{}}})(),
+ {done:0,set:1,side:"左",phase:"work",running:false,next:0,half:0,inRep:false,restEnd:0,left:0,cue:"",tick:null,fin:false});
+function rSave(){try{localStorage.setItem("repTimer",JSON.stringify({total:R.total,sets:R.sets,rest:R.rest,pace:R.pace,sides:R.sides,split:R.split,manual:R.manual}))}catch(e){}}
+function rReset(){clearTimeout(R.tick);R.running=false;R.done=0;R.set=1;R.side="左";R.phase="work";R.half=0;R.inRep=false;R.cue="";R.left=0;R.fin=false;lock(false);paintR();}
+function rStart(){if(R.fin)rReset();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
+ const now=Date.now();if(R.phase==="rest")R.restEnd=now+R.left*1000;else R.next=now+(R.left||0)*1000;R.running=true;lock(true);rLoop();}
+function rPause(){const now=Date.now();R.running=false;clearTimeout(R.tick);R.left=Math.max(0,((R.phase==="rest"?R.restEnd:R.next)-now)/1000);lock(false);paintR();}
+function rRest(sec,cue){R.phase="rest";R.cue=cue;R.restEnd=Date.now()+sec*1000;R.inRep=false;R.half=0;}
+function rCount(){R.done++;R.inRep=false;
+ if(R.done<R.total)return true;
+ if(R.sides&&R.side==="左"){R.side="右";R.done=0;beep(990,.3);rRest(5,"換右邊");return false}
+ if(R.set<R.sets){R.set++;R.side="左";R.done=0;beep(990,.3);rRest(R.rest,"組間休息");return false}
+ R.running=false;R.fin=true;R.cue="完成";beep(990,.5);setTimeout(()=>beep(990,.5),600);lock(false);return false}
+function rBeat(){const beat=R.split?R.pace/2:R.pace;
+ if(R.half===0){if(R.inRep&&!rCount()){paintR();return}
+  const left=R.total-R.done;beep(left<=3?1180:880,.12);R.inRep=true;R.cue=R.split?"出去":"";if(R.split)R.half=1}
+ else{beep(560,.12);R.cue="回來";R.half=0}
+ R.next=Date.now()+beat*1000}
+function rLoop(){clearTimeout(R.tick);if(!R.running)return;const now=Date.now();
+ if(R.phase==="rest"){R.left=(R.restEnd-now)/1000;if(R.left<=3.05&&R.left>0&&Math.abs(R.left-Math.round(R.left))<.06)beep(660,.08);
+  if(R.left<=0){R.phase="work";R.left=0;R.next=now;R.cue="";}}
+ else if(!R.manual&&now>=R.next)rBeat();
+ paintR();if(R.running)R.tick=setTimeout(rLoop,40)}
+function rTap(){if(!R.manual)return;if(!R.running)rStart();if(R.phase==="rest")return;const left=R.total-R.done;beep(left<=3?1180:880,.12);R.inRep=true;rCount();paintR();}
+function rPace(v){R.pace=Math.round(Math.max(.5,Math.min(15,v))*10)/10;rSave();paintR();}
+function paintR(){const c=$("#rclock");if(!c)return;
+ const rest=R.phase==="rest";c.textContent=rest?Math.ceil(Math.max(0,R.left)):Math.max(0,R.total-R.done);
+ const all=R.total*R.sets*(R.sides?2:1),dn=((R.set-1)*(R.sides?2:1)+(R.side==="右"?1:0))*R.total+R.done;
+ $("#rbar").style.width=(R.fin?100:dn/all*100)+"%";
+ $("#rphase").textContent=R.fin?"完成":rest?R.cue:`${R.sides?R.side+"邊・":""}第 ${R.set} / ${R.sets} 組${R.cue?"・"+R.cue:""}${!R.running&&!R.done?"・準備":""}`;
+ $("#rgo").textContent=R.running?"暫停":R.fin?"再一次":"開始";const pv=$("#rpv");if(pv)pv.textContent=R.pace.toFixed(1);const sl=$("#rpace");if(sl&&document.activeElement!==sl)sl.value=R.pace;
+ $("#rcap").textContent=rest?"秒後繼續":R.manual?"點數字算一下":"下";}
+function vRep(){return `
+    <div class="phase" id="rphase"></div>
+    <button type="button" class="clock" id="rclock" data-act="r-tap" style="border:0;background:none;width:100%;color:inherit;font-family:inherit">0</button>
+    <div class="phase" id="rcap" style="margin-top:-6px"></div>
+    <div class="bar"><i id="rbar"></i></div>
+    ${R.manual?"":`<div class="stack" style="gap:6px">
+      <div class="row" style="justify-content:space-between;align-items:baseline"><span class="phase" style="text-align:left">節奏</span><span><b class="num" id="rpv">${R.pace.toFixed(1)}</b> <small>秒一下</small></span></div>
+      <div class="row" style="gap:8px;align-items:center"><button class="btn" data-act="r-slow" style="min-width:76px">慢一點</button><input type="range" id="rpace" min="0.5" max="10" step="0.1" value="${R.pace}" style="flex:1;accent-color:var(--moss)" aria-label="每下幾秒"><button class="btn" data-act="r-fast" style="min-width:76px">快一點</button></div>
+    </div>`}
+    <div class="row" style="justify-content:center"><button class="btn solid" id="rgo" data-act="r-go" style="min-width:120px">開始</button><button class="btn ghost" data-act="r-minus">－1</button><button class="btn ghost" data-act="r-plus">＋1</button><button class="btn ghost" data-act="r-reset">重設</button></div>
+    <div class="grid2" style="grid-template-columns:repeat(3,1fr)">
+      <label class="lab"><span>次數</span><input class="line num" id="rN" inputmode="numeric" value="${R.total}"></label>
+      <label class="lab"><span>組數</span><input class="line num" id="rS" inputmode="numeric" value="${R.sets}"></label>
+      <label class="lab"><span>組間休息 秒</span><input class="line num" id="rR" inputmode="numeric" value="${R.rest}"></label>
+    </div>
+    <div class="presets">
+      <button class="btn small ${R.manual?"ghost":""}" data-act="r-opt" data-o="auto">自動節拍</button><button class="btn small ${R.manual?"":"ghost"}" data-act="r-opt" data-o="manual">自己點</button>
+      <button class="btn small ${R.sides?"":"ghost"}" data-act="r-opt" data-o="sides">分左右邊</button>
+      ${R.manual?"":`<button class="btn small ${R.split?"":"ghost"}" data-act="r-opt" data-o="split">出去・回來兩拍</button>`}
+    </div>`}
+
 function restFromSet(){T.mode="rest";T.fromSet=true;T.total=T.left=n(getPlan().restSec)||90;start();}
 
 function vTimer(){
   return subSeg()+`
   <section class="panel ties stack">
-    <div class="seg"><button class="${T.mode==="rest"?"on":""}" data-act="t-mode" data-m="rest">組間休息</button><button class="${T.mode==="interval"?"on":""}" data-act="t-mode" data-m="interval">間歇訓練</button></div>
+    <div class="seg"><button class="${T.mode==="rest"?"on":""}" data-act="t-mode" data-m="rest">組間休息</button><button class="${T.mode==="interval"?"on":""}" data-act="t-mode" data-m="interval">間歇訓練</button><button class="${T.mode==="rep"?"on":""}" data-act="t-mode" data-m="rep">次數倒數</button></div>
+    ${T.mode==="rep"?vRep():`
     <div class="phase" id="tphase"></div>
     <div class="clock" id="clock">0:00</div>
     <div class="bar"><i id="tbar"></i></div>
@@ -787,10 +843,10 @@ function vTimer(){
       <label class="lab"><span>休息 秒</span><input class="line num" id="tr" inputmode="numeric" value="${T.rest}"></label>
       <label class="lab"><span>輪數</span><input class="line num" id="tn" inputmode="numeric" value="${T.rounds}"></label>
     </div>`}
-    <div class="row" style="justify-content:center"><button class="btn solid" id="tgo" data-act="t-go" style="min-width:120px">開始</button><button class="btn ghost" data-act="t-reset">重設</button></div>
+    <div class="row" style="justify-content:center"><button class="btn solid" id="tgo" data-act="t-go" style="min-width:120px">開始</button><button class="btn ghost" data-act="t-reset">重設</button></div>`}
     ${ties}
   </section>
-  <p class="note" style="text-align:center">最後三秒會短嗶提醒；倒數期間螢幕會盡量保持亮著。</p>`;
+  <p class="note" style="text-align:center">${T.mode==="rep"?"每一下會嗶；出去高音、回來低音，最後三下音比較高。做到一半也能拉滑桿或按快慢調節奏。":"最後三秒會短嗶提醒；倒數期間螢幕會盡量保持亮著。"}</p>`;
 }
 
 /* ---------- 3D wooden mannequin ---------- */
@@ -1264,7 +1320,7 @@ function render(){
   main.querySelectorAll("textarea.grow").forEach(t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px";});
   if(tab==="move"&&$("#stageSlot")){const st=buildStage();$("#stageSlot").appendChild(st.el);if(st.start)st.start();stageApply();}
   else if(S&&S.stop)S.stop();
-  paintT();
+  paintT();paintR();
   const fb=$("#fab"),fa={today:"fab-ex",plan:"plan-add",yoga:yNew?"":"y-new",body:"fab-body",log:"fab-body"}[tab]||"";fb.hidden=!fa;fb.dataset.act=fa;
 }
 function safeRender(){const a=document.activeElement;if(a&&main.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pendingRender=true;return;}render();}
@@ -1299,10 +1355,19 @@ document.addEventListener("click",e=>{
   else if(a==="body-del"){bodyConfirm=b.closest("[data-id]").dataset.id;render();}
   else if(a==="body-del-no"){bodyConfirm=null;render();}
   else if(a==="body-del-yes"){write(bodyConfirm,null);bodyConfirm=null;render();}
-  else if(a==="t-mode"){T.mode=b.dataset.m;T.fromSet=false;if(T.mode==="interval"){T.total=T.left=T.work;}else{T.total=T.left=T.total||90;}resetT();render();}
+  else if(a==="t-mode"&&b.dataset.m==="rep"){if(T.running)pause();T.mode="rep";T.fromSet=false;render();paintR();}
+  else if(a==="t-mode"){if(T.mode==="rep")rReset();T.mode=b.dataset.m;T.fromSet=false;if(T.mode==="interval"){T.total=T.left=T.work;}else{T.total=T.left=T.total||90;}resetT();render();}
   else if(a==="t-preset"){T.fromSet=false;clearTimeout(T.tick);T.running=false;T.total=T.left=+b.dataset.s;render();}
   else if(a==="t-go"){T.fromSet=false;T.running?pause():start();}
   else if(a==="t-reset"){resetT();}
+  else if(a==="r-go"){R.running?rPause():rStart();}
+  else if(a==="r-reset"){rReset();}
+  else if(a==="r-tap"){if(R.manual)rTap();else{R.running?rPause():rStart();}}
+  else if(a==="r-plus"){if(R.phase!=="rest"&&!R.fin){R.inRep=false;R.half=0;rCount();paintR();}}
+  else if(a==="r-minus"){if(R.done>0&&R.phase!=="rest"){R.done--;paintR();}}
+  else if(a==="r-slow"){rPace(R.pace+.25);}
+  else if(a==="r-fast"){rPace(R.pace-.25);}
+  else if(a==="r-opt"){const o=b.dataset.o;if(o==="auto")R.manual=false;else if(o==="manual")R.manual=true;else R[o]=!R[o];rSave();if(R.running)rPause();rReset();render();paintR();}
   else if(a==="mv"){MV.sel=b.dataset.id;render();const m=MOVES.find(x=>x.id===MV.sel);if(S&&S.playMove&&m)S.playMove(m);}
   else if(a==="mode"){MV.mode=b.dataset.m;render();}
   else if(a==="tool"){MV.tool=b.dataset.id;render();}
@@ -1335,6 +1400,8 @@ main.addEventListener("input",e=>{
   else if(t.id==="todayNote"){const w=JSON.parse(JSON.stringify(todayWorkout()));w.note=t.value;saveToday(w,true);}
   else if(t.dataset.pk){const p=myPlan(),i=+t.closest("[data-i]").dataset.i,k=t.dataset.pk;p.days[planDay].items[i][k]=(k==="name"?t.value:(t.value===""?"":n(t.value)));writeSoon("plan",p);}
   else if(t.dataset.plan){const p=myPlan();if(t.dataset.plan==="title"){(p.days[planDay]=p.days[planDay]||{title:"",items:[]}).title=t.value;}else p.restSec=n(t.value)||90;writeSoon("plan",p);}
+  else if(t.id==="rpace"){rPace(+t.value);}
+  else if(t.id==="rN"||t.id==="rS"||t.id==="rR"){R.total=Math.max(1,n($("#rN").value)|0);R.sets=Math.max(1,n($("#rS").value)|0);R.rest=Math.max(0,n($("#rR").value)|0);rSave();if(!R.running)rReset();}
   else if(t.id==="tw"||t.id==="tr"||t.id==="tn"){T.work=Math.max(1,n($("#tw").value)|0);T.rest=Math.max(0,n($("#tr").value)|0);T.rounds=Math.max(1,n($("#tn").value)|0);if(!T.running)resetT();}
   else if(t.id==="ptScore"){const id="pt_"+todayStr();const d=JSON.parse(JSON.stringify(docs.get(id)||{type:"posture",date:todayStr(),scores:{}}));d.scores[MV.post]=+t.value;$("#ptScoreV").textContent=t.value;writeSoon(id,d,700);}
   else if(t.id==="ptGoal"){const d=JSON.parse(JSON.stringify(docs.get("pt_goals")||{type:"ptgoals",goals:{}}));d.goals[MV.post]=t.value;writeSoon("pt_goals",d);}
