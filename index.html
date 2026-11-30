@@ -743,10 +743,13 @@ function vBodyData(){
 
 /* ---------- timer engine ---------- */
 const T={mode:"rest",total:90,left:90,running:false,end:0,work:40,rest:20,rounds:8,round:1,phase:"work",tick:null};
-let ac=null,wake=null;
-function beep(f=880,d=.15){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d);}catch(e){}}
-async function lock(on){try{if(on&&navigator.wakeLock&&!wake)wake=await navigator.wakeLock.request("screen");if(!on&&wake){await wake.release();wake=null;}}catch(e){wake=null}}
-function start(){if(T.left<=0)resetT();T.running=true;T.end=Date.now()+T.left*1000;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();}catch(e){}lock(true);loop();}
+let ac=null,wake=null,silent=null;
+function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type="playback";}catch(e){}
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume();}catch(e){}
+ try{if(!silent){silent=new Audio("data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==");silent.loop=true;silent.setAttribute("playsinline","");}silent.play().catch(()=>{});}catch(e){}}
+function beep(f=880,d=.15){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);if(ac.state!=="running")ac.resume();g.gain.setValueAtTime(.7,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d);}catch(e){}}
+async function lock(on){try{if(on&&navigator.wakeLock&&!wake)wake=await navigator.wakeLock.request("screen");if(!on){try{silent&&silent.pause()}catch(e){}}if(!on&&wake){await wake.release();wake=null;}}catch(e){wake=null}}
+function start(){if(T.left<=0)resetT();T.running=true;T.end=Date.now()+T.left*1000;unlockAudio();lock(true);loop();}
 function pause(){T.running=false;T.left=Math.max(0,(T.end-Date.now())/1000);clearTimeout(T.tick);lock(false);paintT();}
 function resetT(){clearTimeout(T.tick);T.running=false;T.round=1;T.phase="work";T.total=T.left=(T.mode==="rest"?T.total:T.work);lock(false);paintT();}
 function loop(){
@@ -778,7 +781,7 @@ const R=Object.assign({total:20,sets:2,rest:30,pace:3,sides:false,split:true,man
  {done:0,set:1,side:"左",phase:"work",running:false,next:0,half:0,inRep:false,restEnd:0,left:0,cue:"",tick:null,fin:false});
 function rSave(){try{localStorage.setItem("repTimer",JSON.stringify({total:R.total,sets:R.sets,rest:R.rest,pace:R.pace,sides:R.sides,split:R.split,manual:R.manual}))}catch(e){}}
 function rReset(){clearTimeout(R.tick);R.running=false;R.done=0;R.set=1;R.side="左";R.phase="work";R.half=0;R.inRep=false;R.cue="";R.left=0;R.fin=false;lock(false);paintR();}
-function rStart(){if(R.fin)rReset();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
+function rStart(){if(R.fin)rReset();unlockAudio();
  const now=Date.now();if(R.phase==="rest")R.restEnd=now+R.left*1000;else R.next=now+(R.left||0)*1000;R.running=true;lock(true);rLoop();}
 function rPause(){const now=Date.now();R.running=false;clearTimeout(R.tick);R.left=Math.max(0,((R.phase==="rest"?R.restEnd:R.next)-now)/1000);lock(false);paintR();}
 function rRest(sec,cue){R.phase="rest";R.cue=cue;R.restEnd=Date.now()+sec*1000;R.inRep=false;R.half=0;}
@@ -797,7 +800,7 @@ function rLoop(){clearTimeout(R.tick);if(!R.running)return;const now=Date.now();
   if(R.left<=0){R.phase="work";R.left=0;R.next=now;R.cue="";}}
  else if(!R.manual&&now>=R.next)rBeat();
  paintR();if(R.running)R.tick=setTimeout(rLoop,40)}
-function rTap(){if(!R.manual)return;if(!R.running)rStart();if(R.phase==="rest")return;const left=R.total-R.done;beep(left<=3?1180:880,.12);R.inRep=true;rCount();paintR();}
+function rTap(){if(!R.manual)return;unlockAudio();if(!R.running)rStart();if(R.phase==="rest")return;const left=R.total-R.done;beep(left<=3?1180:880,.12);R.inRep=true;rCount();paintR();}
 function rPace(v){R.pace=Math.round(Math.max(.5,Math.min(15,v))*10)/10;rSave();paintR();}
 function paintR(){const c=$("#rclock");if(!c)return;
  const rest=R.phase==="rest";c.textContent=rest?Math.ceil(Math.max(0,R.left)):Math.max(0,R.total-R.done);
