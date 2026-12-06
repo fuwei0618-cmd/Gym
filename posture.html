@@ -436,6 +436,48 @@ button.mh{font-family:var(--display);font-size:.95rem;color:var(--c);cursor:poin
 .go em{font-style:normal;font-size:.8rem;margin-top:6px}
 .go i{position:absolute;left:0;bottom:0;height:5px;background:#9fd18b}
 .go.done{background:var(--s2)}
+
+/* 語音跟練 */
+.flw{background:var(--panel);border-radius:18px;padding:16px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.flw .fh{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.flw .fh h2{font-family:var(--display);margin:0;font-size:1.35rem}
+.flw .fh p{margin:0;color:var(--mute);font-size:.85rem;flex-basis:100%}
+.fr-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.fr{border:2px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.fr.on{border-color:var(--chain)}
+.fr-top{display:flex;align-items:center;gap:10px}
+.fr-pick{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:var(--panel);font-size:1rem;cursor:pointer;color:#fff;flex:none}
+.fr.on .fr-pick{background:var(--chain);border-color:var(--chain)}
+.fr-top b{font-family:var(--display);font-size:1.15rem}.fr-top small{color:var(--mute);font-size:.8rem;margin-left:auto;white-space:nowrap}
+.fr-d{font-size:.8rem;color:var(--mute);margin:0}
+.fr ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.fr li{display:flex;align-items:center;gap:6px;font-size:.88rem;background:var(--panel);border-radius:10px;padding:5px 6px 5px 10px}
+.fr li .fn{flex:1;min-width:0}.fr li .fs{font-variant-numeric:tabular-nums;color:var(--mute);font-size:.8rem;white-space:nowrap}
+.fr li button{border:0;background:var(--line);color:var(--ink);border-radius:8px;min-width:30px;height:30px;font:inherit;font-size:.8rem;cursor:pointer}
+.fr li button.x{background:none;color:var(--mute)}
+.fr select{font:inherit;font-size:.85rem;padding:6px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.fset{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:.88rem;align-items:center}
+.fset label{display:flex;align-items:center;gap:6px}
+.fset select{font:inherit;padding:5px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.fgo{border:0;border-radius:16px;background:var(--chain);color:#fff;font:inherit;font-size:1.15rem;font-weight:700;padding:16px;cursor:pointer}
+.fgo:disabled{opacity:.4}
+.fplay{background:var(--panel);width:min(760px,100%);max-height:100vh;overflow:auto;border-radius:24px;padding:18px 22px 22px;display:flex;flex-direction:column;align-items:center;gap:8px;margin:auto;text-align:center}
+#scrim:has(.fplay){align-items:center}
+.fplay .ftop{width:100%;display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--mute)}
+.fplay .fbar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.fplay .fbar i{display:block;height:100%;background:var(--chain)}
+.fplay .fimg{width:100%;max-width:420px;aspect-ratio:1.4;border-radius:18px;background:var(--bg);display:grid;place-items:center;overflow:hidden}
+.fplay .fimg img{max-width:90%;max-height:92%;object-fit:contain}.fplay .fimg span{font-family:var(--display);color:var(--mute);font-size:1.2rem}
+.fplay .fph{font-size:.95rem;font-weight:700;letter-spacing:.2em;color:var(--chain)}
+.fplay .fph.hold{color:var(--s2)}
+.fplay h2{font-family:var(--display);margin:0;font-size:1.7rem}
+.fplay h2 em{font-style:normal;font-size:.95rem;background:var(--s3t);color:var(--s3);border-radius:99px;padding:2px 10px;margin-left:8px;vertical-align:middle}
+.fplay .fcue{margin:0;font-size:1rem;line-height:1.6;max-width:600px}
+.fplay .fclock{font-size:5.5rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.fplay .fnext{font-size:.85rem;color:var(--mute)}
+.fplay .fbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;margin-top:4px}
+.fplay .fbtns button{border:0;border-radius:14px;background:var(--line);color:var(--ink);font:inherit;font-size:.95rem;padding:14px 4px;cursor:pointer}
+.fplay .fbtns button.main{background:var(--chain);color:#fff;font-weight:700}
+
 .player{background:var(--panel);width:min(520px,100%);max-height:96vh;overflow:auto;border-radius:24px;padding:16px 20px 20px;display:flex;flex-direction:column;align-items:center;gap:6px;margin:auto;text-align:center}
 #scrim:has(.player){align-items:center}
 .ptop{width:100%;display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--mute)}
@@ -827,7 +869,7 @@ button.mh{font-family:var(--display);font-size:.95rem;color:var(--c);cursor:poin
     <h1>體態桌</h1>
     <div class="sub">睡前做 <b>鬆 → 伸 → 醒</b>，重訓日加上 <b>練</b>。紅色虛線是你的代償鏈：骨盆前傾一路傳到肩頸。</div>
   </div>
-  <div class="hr"><div class="seg tabs5" role="tablist"><button id="tRx" role="tab"><small>做</small><b>今晚</b><em>每天</em></button><button id="tGoal" role="tab"><small>想</small><b>方向</b><em>為什麼</em></button><button id="tBody" role="tab"><small>懂</small><b>身體</b><em>哪裡、為什麼</em></button><button id="tPup" role="tab" hidden><small>懂</small><b>原理</b><em>怎麼運作</em></button><button id="tTable" role="tab"><small>查</small><b>動作庫</b><em>換動作</em></button><button id="tTool" role="tab"><small>備</small><b>工具櫃</b><em>要用要買</em></button></div><span id="cnt" hidden>0</span><button id="openFlow" hidden></button></div>
+  <div class="hr"><div class="seg tabs5" role="tablist"><button id="tRx" role="tab"><small>做</small><b>今晚</b><em>每天</em></button><button id="tFlw" role="tab"><small>跟</small><b>跟練</b><em>語音帶做</em></button><button id="tGoal" role="tab"><small>想</small><b>方向</b><em>為什麼</em></button><button id="tBody" role="tab"><small>懂</small><b>身體</b><em>哪裡、為什麼</em></button><button id="tPup" role="tab" hidden><small>懂</small><b>原理</b><em>怎麼運作</em></button><button id="tTable" role="tab"><small>查</small><b>動作庫</b><em>換動作</em></button><button id="tTool" role="tab"><small>備</small><b>工具櫃</b><em>要用要買</em></button></div><span id="cnt" hidden>0</span><button id="openFlow" hidden></button></div>
 </header>
 <div class="main">
   <aside class="figbox">
@@ -839,6 +881,7 @@ button.mh{font-family:var(--display);font-size:.95rem;color:var(--c);cursor:poin
     <div class="legend">點紅點跳到那一列・虛線圈是背面</div>
   </aside>
   <section class="rx" id="rx" hidden></section>
+  <section class="flw" id="flw" hidden></section>
   <section class="goals" id="goals" hidden></section>
   <section class="pup" id="pup" hidden></section>
   <section class="tool" id="tool" hidden></section>
@@ -943,6 +986,88 @@ document.addEventListener("dragstart",e=>{const c=e.target.closest&&e.target.clo
 document.addEventListener("dragover",e=>{if(svDrag&&e.target.closest&&e.target.closest(".sv-lane"))e.preventDefault()});
 document.addEventListener("drop",e=>{if(!svDrag)return;const c=e.target.closest(".sv-st"),l=e.target.closest(".sv-lane");if(!l)return;e.preventDefault();const k=svDrag;svDrag=null;if(c&&c.dataset.sk===k)return;strMove(k,l.dataset.sf,c?c.dataset.sk:null)});
 
+
+/* ===== 語音跟練：念動作名稱和提示、倒數、自動換下一個 ===== */
+const FW_DEF=[
+ {id:"all",n:"整體伸展",d:"每天的底：呼吸、脊椎、髖、肩",keys:[["wall8",90],["curl0",60],["twist0",30],["twist1",60],["curl1",60],["kneel0",60],["curl2",60],["chest0",60]]},
+ {id:"side",n:"側劈",d:"大腿內側、髖往外轉",keys:[["wallhip0",60],["wall3",120],["wall1",120],["wall2",120],["wall7",60],["prone1",60],["wallhip1",60],["wallhip2",60]]},
+ {id:"front",n:"前劈",d:"髖前、大腿後側",keys:[["hipf0",120],["hipf2",45],["hipf3",60],["ham0",60],["ham3",60],["ham2",60],["hipf1",60]]}];
+function fwState(){if(!notes.fw)notes.fw={r:{},pick:["all"],voice:true,prep:10,rate:1};const f=notes.fw;FW_DEF.forEach(d=>{if(!f.r[d.id])f.r[d.id]=d.keys.map(x=>x.slice())});
+ Object.keys(f.r).forEach(id=>f.r[id]=f.r[id].filter(x=>STRS[x[0]]));return f}
+const fwSides=k=>/邊/.test(STRS[k].t);
+function fwSec(k){const t=STRS[k].t,n=parseFloat((t.match(/[\d.]+/)||[60])[0]);let s=/秒/.test(t)?n:/分/.test(t)?n*60:/呼吸/.test(t)?n*6:/下/.test(t)?n*3:60;
+ if(/×(\d)/.test(t))s*=+t.match(/×(\d)/)[1];if(/每個/.test(t))s*=3;return Math.round(s)}
+const fwFmt=x=>x>=60?Math.floor(x/60)+":"+String(x%60).padStart(2,"0"):x+" 秒";
+function fwMin(list,prep){return Math.round(list.reduce((a,[k,sec])=>a+(fwSides(k)?sec*2+5:sec)+prep+4,0)/60)}
+function renderFlw(){const box=$("#flw");if(!box)return;const f=fwState();
+ const opts=STRD.f.filter(x=>x.id!=="zz_old").map(fm=>`<optgroup label="${fm.n}">${fm.s.map((x,i)=>`<option value="${fm.id+i}">${x.n}（${x.t}）</option>`).join("")}</optgroup>`).join("");
+ const sel=FW_DEF.filter(d=>f.pick.includes(d.id)),all=sel.flatMap(d=>f.r[d.id]);
+ box.innerHTML=`<div class="fh"><h2>語音跟練</h2><p>選要做的課，可以選好幾個接著做。按開始後會念出動作名稱和提示、倒數計時，時間到自動換下一個；兩邊的動作會提醒換邊。</p></div>
+ <div class="fr-list">${FW_DEF.map(d=>{const L=f.r[d.id],on=f.pick.includes(d.id);return `<section class="fr ${on?"on":""}">
+  <div class="fr-top"><button type="button" class="fr-pick" data-fwpick="${d.id}" aria-label="選這堂">${on?"✓":""}</button><b>${d.n}</b><small>約 ${fwMin(L,f.prep)} 分・${L.length} 個</small></div><p class="fr-d">${d.d}</p>
+  <ol>${L.map(([k,sec],i)=>`<li><span class="fn">${STRS[k].n}</span><span class="fs">${fwFmt(sec)}${fwSides(k)?"／邊":""}</span><button type="button" data-fw="${d.id}|${i}|-" aria-label="少 15 秒">－</button><button type="button" data-fw="${d.id}|${i}|+" aria-label="多 15 秒">＋</button><button type="button" data-fw="${d.id}|${i}|up" aria-label="往前" ${i?"":"disabled"}>↑</button><button type="button" class="x" data-fw="${d.id}|${i}|x" aria-label="拿掉">×</button></li>`).join("")}</ol>
+  <select data-fwadd="${d.id}"><option value="">＋ 加一個動作</option>${opts}</select>
+  <button type="button" class="btn" style="background:none;color:var(--mute);font-size:.8rem;padding:4px" data-fwreset="${d.id}">恢復預設</button></section>`}).join("")}</div>
+ <div class="fset"><label>語音<select data-fwset="voice"><option value="1" ${f.voice?"selected":""}>開</option><option value="0" ${f.voice?"":"selected"}>關</option></select></label>
+  <label>語速<select data-fwset="rate">${[[.85,"慢"],[1,"正常"],[1.15,"快"]].map(([v,t])=>`<option value="${v}" ${f.rate==v?"selected":""}>${t}</option>`).join("")}</select></label>
+  <label>每個動作前準備<select data-fwset="prep">${[5,10,15,20].map(v=>`<option value="${v}" ${f.prep==v?"selected":""}>${v} 秒</option>`).join("")}</select></label></div>
+ <button type="button" class="fgo" data-fwgo="1" ${all.length?"":"disabled"}>開始 ▶　${sel.map(d=>d.n).join("＋")||"先選一堂"}${all.length?"・約 "+fwMin(all,f.prep)+" 分":""}</button>
+ <p class="fr-d">秒數照動作庫寫的下限先排，太短太長按＋－調，會記住。iPad 請把側邊靜音關掉、音量調大；跟練時螢幕會盡量保持亮著。</p>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-fwpick],[data-fw],[data-fwgo],[data-fwreset]");if(!b)return;const f=fwState();
+ if(b.dataset.fwpick){const id=b.dataset.fwpick,i=f.pick.indexOf(id);i<0?f.pick.push(id):f.pick.splice(i,1);f.pick=FW_DEF.map(d=>d.id).filter(x=>f.pick.includes(x));persist();renderFlw();return}
+ if(b.dataset.fwreset){f.r[b.dataset.fwreset]=FW_DEF.find(d=>d.id===b.dataset.fwreset).keys.map(x=>x.slice());persist();renderFlw();return}
+ if(b.dataset.fw){const [id,i,a]=b.dataset.fw.split("|"),L=f.r[id],n=+i;
+  if(a==="+")L[n][1]+=15;else if(a==="-")L[n][1]=Math.max(15,L[n][1]-15);else if(a==="up"&&n)[L[n-1],L[n]]=[L[n],L[n-1]];else if(a==="x")L.splice(n,1);persist();renderFlw();return}
+ if(b.dataset.fwgo){const list=FW_DEF.filter(d=>f.pick.includes(d.id)).flatMap(d=>f.r[d.id]);if(list.length)fwStart(list,FW_DEF.filter(d=>f.pick.includes(d.id)).map(d=>d.n).join("＋"));}});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.fwadd!==undefined){if(!t.value)return;const f=fwState();f.r[t.dataset.fwadd].push([t.value,fwSec(t.value)]);persist();renderFlw();return}
+ if(t.dataset.fwset){const f=fwState(),k=t.dataset.fwset;f[k]=k==="voice"?t.value==="1":+t.value;persist();renderFlw();}});
+
+/* 播放器 */
+let FP=null,fpAc=null,fpSil=null,fpWake=null,fpVoice=null;
+function fpVoices(){try{const v=speechSynthesis.getVoices();fpVoice=v.find(x=>/zh[-_](TW|Hant)/i.test(x.lang))||v.find(x=>/zh[-_]HK/i.test(x.lang))||v.find(x=>/^zh/i.test(x.lang))||null}catch(e){}}
+try{fpVoices();speechSynthesis.onvoiceschanged=fpVoices}catch(e){}
+function fpUnlock(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+ try{fpAc=fpAc||new (window.AudioContext||window.webkitAudioContext)();if(fpAc.state!=="running")fpAc.resume()}catch(e){}
+ try{if(!fpSil){fpSil=new Audio("data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==");fpSil.loop=true;fpSil.setAttribute("playsinline","")}fpSil.play().catch(()=>{})}catch(e){}}
+function fpBeep(fq=880,d=.15){try{if(!fpAc)return;if(fpAc.state!=="running")fpAc.resume();const o=fpAc.createOscillator(),g=fpAc.createGain();o.frequency.value=fq;o.connect(g);g.connect(fpAc.destination);g.gain.setValueAtTime(.6,fpAc.currentTime);g.gain.exponentialRampToValueAtTime(.001,fpAc.currentTime+d);o.start();o.stop(fpAc.currentTime+d)}catch(e){}}
+function fpSay(t,done){const f=fwState();if(!f.voice||!window.speechSynthesis){done&&done();return}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="zh-TW";if(fpVoice)u.voice=fpVoice;u.rate=f.rate||1;let fin=false;const end=()=>{if(fin)return;fin=true;done&&done()};
+  u.onend=end;u.onerror=end;setTimeout(end,Math.max(6000,t.length*400));speechSynthesis.speak(u)}catch(e){done&&done()}}
+async function fpLock(on){try{if(on&&navigator.wakeLock&&!fpWake){fpWake=await navigator.wakeLock.request("screen");fpWake.addEventListener("release",()=>{fpWake=null})}if(!on){if(fpWake)await fpWake.release();fpWake=null;try{fpSil&&fpSil.pause()}catch(e){}}}catch(e){fpWake=null}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&FP&&FP.run)fpLock(true)});
+function fwStart(list,title){const steps=[];list.forEach(([k,sec])=>{if(fwSides(k)){steps.push({k,sec,side:"左"});steps.push({k,sec,side:"右"})}else steps.push({k,sec,side:""})});
+ FP={steps,title,i:0,ph:"prep",end:0,left:0,run:true,talking:false,last:-1};fpUnlock();fpLock(true);fpEnter();}
+function fpCue(st,i){const s=STRS[st.k];if(st.side==="右")return "換右邊。";return `${i?"下一個，":""}${s.n}${st.side?"，先做左邊":""}。${s.h}。`}
+function fpEnter(){const f=fwState(),st=FP.steps[FP.i];FP.ph="prep";const prep=st.side==="右"?5:f.prep;FP.end=Date.now()+prep*1000;FP.talking=true;FP.last=-1;
+ fpSay(fpCue(st,FP.i),()=>{if(FP)FP.talking=false});fpDraw();fpTick()}
+function fpHold(){const st=FP.steps[FP.i];FP.ph="hold";FP.end=Date.now()+st.sec*1000;FP.last=-1;fpBeep(990,.25);fpSay("開始");fpDraw()}
+function fpNext(d){speechSynthesis&&speechSynthesis.cancel();FP.i+=d;if(FP.i<0)FP.i=0;if(FP.i>=FP.steps.length){fpFinish();return}FP.run=true;fpEnter()}
+function fpFinish(){clearTimeout(FP.t);fpBeep(990,.4);setTimeout(()=>fpBeep(1180,.5),450);fpSay("完成，今天辛苦了。");fpLock(false);const sc=$("#scrim");
+ sc.innerHTML=`<div class="fplay"><div class="pdone" style="font-size:3rem">✓</div><h2>${FP.title}完成</h2><p class="fcue">${FP.steps.length} 段都做完了。</p><button class="fgo" data-fp="close" style="min-width:160px">好</button></div>`;FP.done=true}
+function fpTick(){clearTimeout(FP.t);if(!FP||FP.done||!FP.run)return;const now=Date.now();
+ if(FP.ph==="prep"){if(now>=FP.end&&(!FP.talking||now>=FP.end+20000)){fpHold()}}
+ else{const left=Math.ceil((FP.end-now)/1000);if(left<=3&&left>0&&left!==FP.last){FP.last=left;fpBeep(660,.1)}
+  if(now>=FP.end){fpBeep(1180,.3);FP.i++;if(FP.i>=FP.steps.length){fpFinish();return}fpEnter();return}}
+ fpPaint();FP.t=setTimeout(fpTick,200)}
+function fpPaint(){const c=document.getElementById("fpc");if(!c||!FP)return;const left=FP.run?Math.max(0,Math.ceil((FP.end-Date.now())/1000)):FP.left;c.textContent=fwFmt(left).replace(" 秒","");
+ const ph=document.getElementById("fpph");ph.textContent=FP.ph==="prep"?(FP.run?(FP.talking&&Date.now()>=FP.end?"聽完提示就開始":"準備"):"暫停"):(FP.run?"做":"暫停");ph.classList.toggle("hold",FP.ph==="hold")}
+function fpDraw(){const sc=$("#scrim");sc.hidden=false;const st=FP.steps[FP.i],s=STRS[st.k],nx=FP.steps[FP.i+1];
+ sc.innerHTML=`<div class="fplay" role="dialog" aria-modal="true"><div class="ftop"><span>${FP.title}</span><div class="fbar"><i style="width:${FP.i/FP.steps.length*100}%"></i></div><span>${FP.i+1}／${FP.steps.length}</span><button class="px" data-fp="close" aria-label="關閉">×</button></div>
+  <div class="fimg">${s.img&&s.img[0]?`<img src="${s.img[0]}" alt="">`:`<span>${STRF[s.fam].n}</span>`}</div>
+  <div class="fph" id="fpph"></div><h2>${s.n}${st.side?`<em>${st.side}邊</em>`:""}</h2><p class="fcue">${s.h}</p>
+  <div class="fclock" id="fpc"></div><div class="fnext">${nx?"下一個："+(nx.k===st.k?"換右邊":STRS[nx.k].n):"這是最後一個"}</div>
+  <div class="fbtns"><button data-fp="prev">上一個</button><button data-fp="minus">－15 秒</button><button class="main" data-fp="run">${FP.run?"暫停":"繼續"}</button><button data-fp="plus">＋15 秒</button><button data-fp="next">${nx?"下一個":"完成"}</button></div>
+  <div class="fnext"><button class="btn" style="background:none;color:var(--mute);font-size:.85rem;padding:4px" data-fp="say">再念一次提示</button></div></div>`;
+ sc.onclick=fpClick;fpPaint()}
+function fpClick(ev){const b=ev.target.closest("[data-fp]");if(!b)return;const a=b.dataset.fp;fpUnlock();
+ if(a==="close"){clearTimeout(FP&&FP.t);try{speechSynthesis.cancel()}catch(e){}fpLock(false);FP=null;$("#scrim").hidden=true;return}
+ if(a==="next"){fpNext(1);return}
+ if(a==="prev"){fpNext(FP.ph==="hold"&&FP.end-Date.now()<(FP.steps[FP.i].sec-3)*1000?0:-1);return}
+ if(a==="say"){FP.talking=FP.ph==="prep";fpSay(fpCue(FP.steps[FP.i],1).replace(/^下一個，/,""),()=>{if(FP)FP.talking=false});return}
+ if(a==="plus"||a==="minus"){const d=(a==="plus"?15:-15)*1000;if(FP.run)FP.end=Math.max(Date.now()+1000,FP.end+d);else FP.left=Math.max(1,FP.left+d/1000);fpPaint();return}
+ if(a==="run"){if(FP.run){FP.run=false;FP.left=Math.max(1,Math.ceil((FP.end-Date.now())/1000));clearTimeout(FP.t);try{speechSynthesis.cancel()}catch(e){}FP.talking=false;fpLock(false)}
+  else{FP.run=true;FP.end=Date.now()+FP.left*1000;fpLock(true);fpTick()}b.textContent=FP.run?"暫停":"繼續";fpPaint()}}
+
 /* ---- 今晚伸展一頁（一頁看完） ---- */
 let spDay=null;
 function strFor(d){const st=strState(),r=st.week[d]??STR_WEEK[d];return {r,rot:r>=0&&r!==STR_FIX?strSegKeys(r):[],fix:strSegKeys(STR_FIX)}}
@@ -955,12 +1080,13 @@ function strPage(){const sc=$("#scrim");sc.hidden=false;const td=new Date().getD
  <div class="sph"><h2>今晚伸展</h2><div class="spdays">${STR_ORD.map(d=>`<button type="button" data-spd="${d}" class="${d===spDay?"on":""} ${d===td?"td":""}">${STR_DN[d]}</button>`).join("")}</div>
  <div class="spsum"><b>約 ${mn(all)} 分</b>${isT&&all.length?`<span>${all.length-left.length}／${all.length}</span>`:""}</div>
  <label class="spr">輪到<select data-spr="${spDay}">${[-1,...STR_ROT].map(i=>`<option value="${i}" ${i===F.r?"selected":""}>${strSegName(i)}</option>`).join("")}</select></label>
- ${isT&&left.length?`<button type="button" class="btn spgo" data-spgo="1">跟著做 ▶</button>`:""}<button class="px" data-spx="1" aria-label="關閉">×</button></div>
+ ${isT&&left.length?`<button type="button" class="btn spgo" data-spgo="1">跟著做 ▶</button><button type="button" class="btn spgo" data-spvo="1" style="margin-left:6px">語音帶做 ▶</button>`:""}<button class="px" data-spx="1" aria-label="關閉">×</button></div>
  <div class="spbody">${F.r>=0&&F.r!==STR_FIX?blk("先做","rot",F.r,F.rot):""}${blk("最後・每晚固定","fix",STR_FIX,F.fix)}</div>
  <p class="spe">點方塊打勾；「跟著做」會看到做法和計時。</p></div>`;
  sc.onclick=ev=>{const t=ev.target;if(t===sc||t.closest("[data-spx]")){sc.hidden=true;spDay=null;renderRx();return}
   const d=t.closest("[data-spd]");if(d){spDay=+d.dataset.spd;strPage();return}
   const c=t.closest("[data-spck]");if(c){const id="str|"+STRK[c.dataset.spck],a=doneSet().slice();notes.done={day:today(),keys:a.includes(id)?a.filter(x=>x!==id):[...a,id]};persist();strPage();return}
+  if(t.closest("[data-spvo]")){spDay=null;fwStart(left.map(k=>[k,fwSec(k)]),"今晚伸展");return}
   if(t.closest("[data-spgo]")){const s=stations().find(x=>x.id==="str");PL={s,i:0,keys:left.map(k=>STRK[k]),t:0,run:false};spDay=null;playDraw();return}};
  sc.onchange=ev=>{const t=ev.target;if(t.dataset.spr!==undefined){strState().week[t.dataset.spr]=+t.value;persist();strPage()}};
 }
@@ -1656,17 +1782,18 @@ function openLever(k){
 }
 function lightParts(list){document.querySelectorAll(".dot").forEach(e=>e.classList.toggle("on",list.includes(+e.dataset.p)));}
 function view(v){
+  $("#flw").hidden=v!=="flw";$("#tFlw").classList.toggle("on",v==="flw");if(v==="flw")renderFlw();
   $("#goals").hidden=v!=="goal";$("#table").hidden=v!=="table";$("#pup").hidden=v!=="pup";$("#rx").hidden=v!=="rx";$("#tRx").classList.toggle("on",v==="rx");$("#tool").hidden=v!=="tool";$("#tTool").classList.toggle("on",v==="tool");$("#bodyp").hidden=v!=="body";$("#tBody").classList.toggle("on",v==="body"||v==="pup");if(v==="body")renderBody();if(v==="tool")renderTool();
   if(v!=="table"&&swap){swap=null;$("#swapbar").hidden=true;}
   if(v==="rx")renderRx();else rxHot(false);
   $("#tGoal").classList.toggle("on",v==="goal");$("#tTable").classList.toggle("on",v==="table");$("#tPup").classList.toggle("on",v==="pup");
-  document.querySelector(".main").classList.toggle("solo",v==="pup"||v==="body");document.querySelector(".figbox").hidden=v==="pup"||v==="body";
+  document.querySelector(".main").classList.toggle("solo",v==="pup"||v==="body"||v==="flw");document.querySelector(".figbox").hidden=v==="pup"||v==="body"||v==="flw";
   if(v==="pup")pupInit();
   try{localStorage.setItem("bedview",v)}catch(e){}
   if(v==="goal")renderGoals();
   if(v==="table"){renderFilter();render();if(tgoal){const G=GOALS.find(x=>x.id===tgoal);lightParts(G.parts.map(PI));const f=PARTS.findIndex(p=>p.id===G.parts[G.parts.length-1]);}}
 }
-$("#tRx").onclick=()=>view("rx");$("#tTool").onclick=()=>view("tool");$("#tBody").onclick=()=>view("body");$("#tGoal").onclick=()=>view("goal");$("#tPup").onclick=()=>view("pup");$("#tTable").onclick=()=>view("table");
+$("#tRx").onclick=()=>view("rx");$("#tFlw").onclick=()=>view("flw");$("#tTool").onclick=()=>view("tool");$("#tBody").onclick=()=>view("body");$("#tGoal").onclick=()=>view("goal");$("#tPup").onclick=()=>view("pup");$("#tTable").onclick=()=>view("table");
 document.addEventListener("input",e=>{const gi=e.target.dataset.gi;if(gi!==undefined){notes[gi]=e.target.value;persist()}});
 document.addEventListener("click",e=>{
   if(e.target.id==="scene"){openScene();return}
