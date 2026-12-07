@@ -1152,7 +1152,7 @@ function renderFlw(){const box=$("#flw");if(!box)return;const f=fwState();
  const sel=FW_DEF.filter(d=>f.pick.includes(d.id)),all=sel.flatMap(d=>f.r[d.id]);
  box.innerHTML=`<div class="fh"><h2>語音跟練</h2><div class="fset"><label>語音<select data-fwset="voice"><option value="1" ${f.voice?"selected":""}>開</option><option value="0" ${f.voice?"":"selected"}>關</option></select></label>
   <label>語速<select data-fwset="rate">${[[.85,"慢"],[1,"正常"],[1.15,"快"]].map(([v,t])=>`<option value="${v}" ${f.rate==v?"selected":""}>${t}</option>`).join("")}</select></label>
-  <label>提示<select data-fwset="full"><option value="0" ${f.full?"":"selected"}>只念重點</option><option value="1" ${f.full?"selected":""}>念完整</option></select></label>
+  <label>開頭念<select data-fwset="cue">${[["name","只念動作名稱"],["short","名稱＋重點"],["full","名稱＋完整說明"]].map(([v,t])=>`<option value="${v}" ${(f.cue||"name")===v?"selected":""}>${t}</option>`).join("")}</select></label>
   <label>滴聲<select data-fwset="tick"><option value="sec" ${(f.tick||"sec")==="sec"?"selected":""}>每秒</option><option value="ten" ${f.tick==="ten"?"selected":""}>只在報時和最後</option></select></label>
   <label>報時<select data-fwset="talk"><option value="1" ${f.talk!==false?"selected":""}>每十秒數一到十，整十和整分鐘加滴</option><option value="0" ${f.talk===false?"selected":""}>關</option></select></label>
   <label>念完提示後準備<select data-fwset="prep">${[3,5,10,15].map(v=>`<option value="${v}" ${f.prep==v?"selected":""}>${v} 秒</option>`).join("")}</select></label></div><button type="button" class="fgo" data-fwgo="1" ${all.length?"":"disabled"}>開始 ▶　${sel.map(d=>d.n).join("＋")||"先選一堂"}${all.length?"・約 "+fwMin(all,f.prep)+" 分":""}</button><p>點圓圈選課，可以接著做好幾堂・按住 ≡ 拖曳換順序・點時間換秒數・iPad 側邊靜音要關掉</p></div>
@@ -1179,7 +1179,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-fwpick],[d
  if(b.dataset.fwaddopen){fwAdd=b.dataset.fwaddopen;fwOpen=null;fwFull(true);fwAddDraw();return}
  if(b.dataset.fw){const [id,i,a]=b.dataset.fw.split("|");if(a==="x"){f.r[id].splice(+i,1);fwOpen=null;persist();renderFlw()}return}
  if(b.dataset.fwgo){const list=FW_DEF.filter(d=>f.pick.includes(d.id)).flatMap(d=>f.r[d.id]);if(list.length)fwStart(list,FW_DEF.filter(d=>f.pick.includes(d.id)).map(d=>d.n).join("＋"));}});
-document.addEventListener("change",e=>{const t=e.target;if(t.dataset.fwset){const f=fwState(),k=t.dataset.fwset;f[k]=k==="voice"||k==="full"||k==="talk"?t.value==="1":k==="tick"?t.value:+t.value;persist();renderFlw();}});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.fwset){const f=fwState(),k=t.dataset.fwset;f[k]=k==="voice"||k==="full"||k==="talk"?t.value==="1":k==="tick"||k==="cue"?t.value:+t.value;persist();renderFlw();}});
 /* 拖曳換順序（手指或滑鼠，按住 ≡） */
 let fwDrag=null;
 document.addEventListener("pointerdown",e=>{const h=e.target.closest(".fdrag");if(!h)return;const li=h.closest("li"),ol=li.parentNode;e.preventDefault();
@@ -1208,7 +1208,7 @@ function fwFull(on){if(INAPP)try{parent.postMessage({pg:"full",on},location.orig
 function fwStart(list,title){fwFull(true);const steps=[];list.forEach(([k,sec])=>{if(fwSides(k)){steps.push({k,sec,side:"左"});steps.push({k,sec,side:"右"})}else steps.push({k,sec,side:""})});
  FP={steps,title,i:0,ph:"prep",end:0,left:0,run:true,talking:false,last:-1};fpUnlock();fpLock(true);fpEnter();}
 function fpShort(h){let a=h.split(/[。；]/)[0];if(a.length>26){const c=a.lastIndexOf("，",26);a=c>8?a.slice(0,c):a.slice(0,26)}return a}
-function fpCue(st,i){const s=STRS[st.k],f=fwState();if(st.side==="右")return "換右邊。";return `${i?"下一個，":""}${s.n}${st.side?"，先做左邊":""}。${f.full?s.h:fpShort(s.h)}。`}
+function fpCue(st,i){const s=STRS[st.k],f=fwState(),m=f.cue||"name";if(st.side==="右")return "換右邊。";return `${s.n}${st.side?"，左邊":""}。${m==="full"?s.h+"。":m==="short"?fpShort(s.h)+"。":""}`}
 const FP_NUM=["零","一","二","三","四","五","六","七","八","九","十"];
 const fpVoiceOn=()=>fwState().voice&&!!window.speechSynthesis;
 function fpEnter(){const f=fwState(),st=FP.steps[FP.i],idx=FP.i;FP.ph="prep";FP.total=st.side==="右"?4:Math.max(3,f.prep);FP.end=0;FP.talking=true;FP.last=-1;FP.said={};
