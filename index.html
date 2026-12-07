@@ -320,6 +320,7 @@ nav.tabs button.on span{font-weight:700}
 input[type=range]{accent-color:var(--moss-deep)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .pgframe{display:block;width:100%;border:0;background:#ebe7df}
+body.pgfull .pgframe{position:fixed;inset:0;width:100%;height:100%;height:100dvh;z-index:50}body.pgfull nav.tabs,body.pgfull .to-origina{visibility:hidden}
 html.pgmode .wrap,html.pgmode .fab,html.pgmode .rest{display:none!important}
 html.pgmode body{overflow:hidden}
 </style>
@@ -1303,6 +1304,7 @@ window.addEventListener("message",e=>{
   if(e.origin!==location.origin||!e.data||!e.data.pg)return;
   const curL=()=>{try{const c=curCourse(myYoga());let i=c.lessons.findIndex(l=>l.status==="doing");if(i<0)i=c.lessons.findIndex(l=>l.status!=="done");if(i<0)i=0;return {c,i,l:c.lessons[i]};}catch(err){return null}};
   if((e.data.pg==="get"||e.data.pg==="lessonInfo")&&e.source){const L=curL();e.source.postMessage({pg:"lesson",info:L?{course:L.c.name,n:L.i+1,name:L.l.name,min:L.l.min||""}:null},location.origin);}
+  if(e.data.pg==="full"){const f=$("#pgFrame");document.body.classList.toggle("pgfull",!!e.data.on);if(f){if(e.data.on){f.dataset.h=f.style.height;f.style.height="";}else{f.style.height=f.dataset.h||"";pgSize();}}return;}
   if(e.data.pg==="openLesson"){const L=curL();window.__pgRet=1;tab="yoga";yCard=L?L.i:0;render();window.scrollTo(0,0);return;}
   if(e.data.pg==="get"&&e.source)e.source.postMessage({pg:"state",data:docs.get("pgtable")||null},location.origin);
   else if(e.data.pg==="set"&&e.data.data)writeSoon("pgtable",{type:"pgtable",flow:e.data.data.flow||[],notes:e.data.data.notes||{}});
@@ -1316,7 +1318,7 @@ function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab||(b.dataset.tab==="today"&&tab==="timer")||(b.dataset.tab==="body"&&tab==="log")||(b.dataset.tab==="plan"&&tab==="yoga")));
   const _rv=document.getElementById("yriver"),_rs=_rv?_rv.scrollLeft:0,_fl=[...document.querySelectorAll(".ypc.flip")].map(x=>x.dataset.yflip);
   document.documentElement.classList.toggle("pgmode",tab==="posture");
-  {let f=$("#pgFrame");if(tab==="posture"){if(!f){f=document.createElement("iframe");f.id="pgFrame";f.className="pgframe";f.title="體態桌";f.src="posture.html?v=1796562577";document.body.insertBefore(f,$("#tabs"));}else{const d=docs.get("pgtable");if(d&&f.contentWindow)f.contentWindow.postMessage({pg:"state",data:d},location.origin);}
+  {let f=$("#pgFrame");if(tab==="posture"){if(!f){f=document.createElement("iframe");f.id="pgFrame";f.className="pgframe";f.title="體態桌";f.src="posture.html?v=1796617199";document.body.insertBefore(f,$("#tabs"));}else{const d=docs.get("pgtable");if(d&&f.contentWindow)f.contentWindow.postMessage({pg:"state",data:d},location.origin);}
     f.hidden=false;pgSize();if(S&&S.stop)S.stop();$("#fab").hidden=true;return;}else if(f)f.hidden=true;}
   main.innerHTML=({today:vToday,log:vBody,plan:vPlan,body:vBody,move:vFigure,timer:vTimer,yoga:vYoga,posture:vPosture})[tab]();
   {const rv=document.getElementById("yriver");if(rv){rv.scrollLeft=_rs;_fl.forEach(k=>{const el=rv.querySelector(`[data-yflip="${k}"]`);if(el)el.classList.add("flip");});}document.body.style.overflow=document.querySelector(".ycard")?"hidden":"";}
