@@ -1154,7 +1154,7 @@ function renderFlw(){const box=$("#flw");if(!box)return;const f=fwState();
   <label>語速<select data-fwset="rate">${[[.85,"慢"],[1,"正常"],[1.15,"快"]].map(([v,t])=>`<option value="${v}" ${f.rate==v?"selected":""}>${t}</option>`).join("")}</select></label>
   <label>提示<select data-fwset="full"><option value="0" ${f.full?"":"selected"}>只念重點</option><option value="1" ${f.full?"selected":""}>念完整</option></select></label>
   <label>滴聲<select data-fwset="tick"><option value="sec" ${(f.tick||"sec")==="sec"?"selected":""}>每秒</option><option value="ten" ${f.tick==="ten"?"selected":""}>只在報時和最後</option></select></label>
-  <label>報時<select data-fwset="talk"><option value="1" ${f.talk!==false?"selected":""}>往上數（1～10、每十秒、每分鐘）</option><option value="0" ${f.talk===false?"selected":""}>關</option></select></label>
+  <label>報時<select data-fwset="talk"><option value="1" ${f.talk!==false?"selected":""}>每十秒數一到十，整十和整分鐘加滴</option><option value="0" ${f.talk===false?"selected":""}>關</option></select></label>
   <label>念完提示後準備<select data-fwset="prep">${[3,5,10,15].map(v=>`<option value="${v}" ${f.prep==v?"selected":""}>${v} 秒</option>`).join("")}</select></label></div><button type="button" class="fgo" data-fwgo="1" ${all.length?"":"disabled"}>開始 ▶　${sel.map(d=>d.n).join("＋")||"先選一堂"}${all.length?"・約 "+fwMin(all,f.prep)+" 分":""}</button><p>點圓圈選課，可以接著做好幾堂・按住 ≡ 拖曳換順序・點時間換秒數・iPad 側邊靜音要關掉</p></div>
  <div class="fr-list">${FW_DEF.map(d=>{const L=f.r[d.id],on=f.pick.includes(d.id);return `<section class="fr ${on?"on":""}">
   <div class="fr-top"><button type="button" class="fr-pick" data-fwpick="${d.id}" aria-label="選這堂">${on?"✓":""}</button><b>${d.n}</b><small>約 ${fwMin(L,f.prep)} 分・${L.length} 個</small></div>
@@ -1226,9 +1226,8 @@ function fpTick(){clearTimeout(FP.t);if(!FP||FP.done||!FP.run)return;const now=D
  else{const left=Math.ceil((FP.end-now)/1000);
   if(left>0&&left!==FP.last){FP.last=left;const e=FP.total-left,talk=f.talk!==false&&fpVoiceOn();
    if(left<=3)fpBeep(880,.14);
-   else if(e>0&&e<=10){if(talk)fpSay(fpCn(e));else if(tick==="sec")fpBeep(440,.05,.25)}
-   else if(e>0&&e%10===0){fpBeep(620,.1,.45);if(talk)fpSay(fpUp(e))}
-   else if(tick==="sec")fpBeep(440,.05,.25)}
+   if(e>0&&e%10===0){if(left>3)fpBeep(620,.1,.45);if(talk)fpSay(fpUp(e))}
+   else if(e>0){if(talk)fpSay(fpCn(e%10));else if(tick==="sec"&&left>3)fpBeep(440,.05,.25)}}
   if(now>=FP.end){fpBeep(1180,.35);FP.i++;if(FP.i>=FP.steps.length){fpFinish();return}fpEnter();return}}
  fpPaint();FP.t=setTimeout(fpTick,120)}
 function fpRemain(){if(!FP)return 0;if(!FP.run)return FP.left;if(FP.ph==="prep"&&FP.talking)return FP.total;return Math.max(0,(FP.end-Date.now())/1000)}
