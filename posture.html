@@ -507,6 +507,24 @@ button.mh{font-family:var(--display);font-size:.95rem;color:var(--c);cursor:poin
 .fplay .fbtns{max-width:900px}
 .fplay .fbtns button{padding:18px 4px;font-size:1.05rem}
 .fplay .fclock{font-size:clamp(4rem,12vh,8rem)}
+.fplay{display:flex;flex-direction:column;gap:12px;text-align:left;align-items:stretch;justify-content:flex-start}
+.fplay .fbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:stretch}
+.fplay .fimg{width:100%;height:100%;max-width:none;min-height:0;aspect-ratio:auto;border-radius:22px;background:#fff;display:grid;place-items:center;overflow:hidden}
+.fplay .fimg img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
+.fplay .finfo{display:flex;flex-direction:column;min-height:0;gap:8px;justify-content:center}
+.fplay .fph{align-self:flex-start;font-size:.9rem;letter-spacing:.25em;background:var(--s4t);color:var(--chain);border-radius:99px;padding:4px 14px}
+.fplay .fph.hold{background:var(--s2t);color:var(--s2)}
+.fplay h2{font-size:clamp(1.8rem,4.2vh,2.6rem);line-height:1.2}
+.fplay h2 em{font-size:1rem}
+.fplay .fcue{font-size:clamp(1.05rem,2.4vh,1.3rem);line-height:1.75;margin:0;max-width:none;color:var(--ink)}
+.fplay .fsay{align-self:flex-start;border:0;background:none;color:var(--mute);font:inherit;font-size:.88rem;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.fplay .fclock{font-size:clamp(5rem,17vh,10rem);margin-top:6px}
+.fplay .fnext{font-size:1rem;color:var(--mute)}
+.fplay .fbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:none;margin-top:10px}
+.fplay .fbtns .main{grid-column:1/-1;font-size:1.25rem;padding:18px}
+.fplay .fbtns button{font-size:1rem;padding:14px 4px;text-align:center}
+@media (max-aspect-ratio:1/1){.fplay .fbody{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:16px}.fplay .finfo{justify-content:flex-start}}
+
 .fplay .fcue{font-size:clamp(1rem,2.2vh,1.25rem)}
 
 .player{background:var(--panel);width:min(520px,100%);max-height:96vh;overflow:auto;border-radius:24px;padding:16px 20px 20px;display:flex;flex-direction:column;align-items:center;gap:6px;margin:auto;text-align:center}
@@ -1106,11 +1124,10 @@ function fpPaint(){const c=document.getElementById("fpc");if(!c||!FP)return;cons
  const ph=document.getElementById("fpph");ph.textContent=FP.ph==="prep"?(FP.run?(FP.talking&&Date.now()>=FP.end?"聽完提示就開始":"準備"):"暫停"):(FP.run?"做":"暫停");ph.classList.toggle("hold",FP.ph==="hold")}
 function fpDraw(){const sc=$("#scrim");sc.hidden=false;const st=FP.steps[FP.i],s=STRS[st.k],nx=FP.steps[FP.i+1];
  sc.innerHTML=`<div class="fplay" role="dialog" aria-modal="true"><div class="ftop"><span>${FP.title}</span><div class="fbar"><i style="width:${FP.i/FP.steps.length*100}%"></i></div><span>${FP.i+1}／${FP.steps.length}</span><button class="px" data-fp="close" aria-label="關閉">×</button></div>
-  <div class="fimg">${s.img&&s.img[0]?`<img src="${s.img[0]}" alt="">`:`<span>${STRF[s.fam].n}</span>`}</div>
-  <div class="fph" id="fpph"></div><h2>${s.n}${st.side?`<em>${st.side}邊</em>`:""}</h2><p class="fcue">${s.h}</p>
-  <div class="fclock" id="fpc"></div><div class="fnext">${nx?"下一個："+(nx.k===st.k?"換右邊":STRS[nx.k].n):"這是最後一個"}</div>
-  <div class="fbtns"><button data-fp="prev">上一個</button><button data-fp="minus">－15 秒</button><button class="main" data-fp="run">${FP.run?"暫停":"繼續"}</button><button data-fp="plus">＋15 秒</button><button data-fp="next">${nx?"下一個":"完成"}</button></div>
-  <div class="fnext"><button class="btn" style="background:none;color:var(--mute);font-size:.85rem;padding:4px" data-fp="say">再念一次提示</button></div></div>`;
+  <div class="fbody"><div class="fimg">${s.img&&s.img[0]?`<img src="${s.img[0]}" alt="">`:`<span>${STRF[s.fam].n}</span>`}</div>
+  <div class="finfo"><div class="fph" id="fpph"></div><h2>${s.n}${st.side?`<em>${st.side}邊</em>`:""}</h2><p class="fcue">${s.h}</p><button class="fsay" data-fp="say">再念一次提示</button>
+   <div class="fclock" id="fpc"></div><div class="fnext">${nx?"下一個　"+(nx.k===st.k?"換右邊":STRS[nx.k].n):"這是最後一個"}</div>
+   <div class="fbtns"><button class="main" data-fp="run">${FP.run?"暫停":"繼續"}</button><button data-fp="prev">上一個</button><button data-fp="minus">－15 秒</button><button data-fp="plus">＋15 秒</button><button data-fp="next">${nx?"下一個":"完成"}</button></div></div></div></div>`;
  sc.onclick=fpClick;fpPaint()}
 function fpClick(ev){const b=ev.target.closest("[data-fp]");if(!b)return;const a=b.dataset.fp;fpUnlock();
  if(a==="close"){clearTimeout(FP&&FP.t);try{speechSynthesis.cancel()}catch(e){}fpLock(false);FP=null;$("#scrim").hidden=true;fwFull(false);return}
