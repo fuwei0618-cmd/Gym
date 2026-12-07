@@ -953,6 +953,62 @@ button.mh{font-family:var(--display);font-size:.95rem;color:var(--c);cursor:poin
 .spk b{font-size:clamp(.72rem,1.3vw,.86rem);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.spk small{font-size:.64rem;color:var(--mute);line-height:1.2}
 .spk.w{background:var(--s3t)}.spk.dn{opacity:.45}.spk.dn .spimg i{background:var(--s2);color:var(--panel)}
 .spe{color:var(--mute);font-size:.78rem;margin:0}
+
+/* ===== 一頁看完：iPad 橫放不用捲 ===== */
+@media (min-width:900px) and (orientation:landscape){
+ .wrap{padding-block:6px}
+ header{margin-bottom:6px;align-items:center}
+ header h1{font-size:1.25rem}
+ header p{font-size:.78rem;margin:2px 0 0}
+ .figbox svg{max-height:calc(100vh - 160px)}
+ .legend{font-size:.66rem;line-height:1.3}
+ .tk .ti{width:34px!important;height:34px!important}
+ .stn{padding:4px 6px}
+ /* 今晚 */
+ .rx{padding:8px 12px;gap:6px}
+ .q{gap:6px}.q b{font-size:.95rem}
+ .cond{padding:4px 12px;font-size:.82rem}
+ .route{gap:6px!important}
+ .col{gap:8px}
+ .stn{min-height:0!important;width:112px;flex:none;padding:6px 6px 7px;border-radius:14px;gap:0;justify-content:center}
+ .stn .sc{width:22px;height:22px;font-size:.78rem;margin-bottom:1px}
+ .stn b{font-size:1.08rem}
+ .stn em{display:none}
+ .stn small{font-size:.64rem;line-height:1.25}
+ .stn .sn{display:none}
+ .its{padding:1px!important;gap:6px!important}
+ .tk{width:84px;padding:4px;font-size:.66rem;gap:1px;border-radius:12px;line-height:1.2}
+ .tk .ti{width:38px;height:38px;border-radius:9px}
+ .tk .why,.tk small{font-size:.58rem}
+ .pain{padding:5px 12px}
+ /* 方向 */
+ .goals{padding:8px 12px;gap:6px}
+ .gtop{padding:4px 10px}
+ .lv2{padding:4px 9px}.lv2 span{font-size:.7rem}.lv2 em{display:none}
+ .compass svg{max-height:min(300px,calc(100vh - 470px))!important}
+ .mixer{padding:8px 12px;gap:4px}
+ .tr{height:clamp(50px,calc(100vh - 640px),120px)!important}
+ .fd small{min-height:0;font-size:.6rem}
+ .order div{padding:4px 9px;font-size:.7rem;line-height:1.4}
+ /* 身體 */
+ .bodyp{padding-block:8px}
+ .bana{overflow:hidden}
+ .bright{min-height:0;overflow:hidden}.bdet{flex:1 1 0;min-height:0}
+ .bright{gap:4px!important}.pwhy{font-size:.76rem;padding:4px 10px;line-height:1.5}
+ .bhd{font-size:.64rem}.bhd span{white-space:nowrap}
+ .br{padding:2px 6px}.brows{gap:2px}
+ .tool .tlleft{display:grid!important;grid-template-columns:1fr 1fr;align-content:start}
+ .tool .tlleft>:nth-child(-n+3){grid-column:1/-1}
+ .tool .tlleft>.tg:nth-child(n+4) .tlinv{grid-template-columns:repeat(auto-fill,minmax(66px,1fr))!important}
+ /* 工具櫃 */
+ .tool{height:calc(100vh - 120px);padding:8px 12px;gap:6px}
+ .tool .tlgrid{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)!important}
+ .tool .tlinv{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:5px!important}
+ .tli{padding:4px 2px;border-radius:10px;gap:1px}
+ .tli .ti{width:36px;height:36px;border-radius:8px}.tli .ti img{max-width:32px;max-height:32px}
+ .tli b{font-size:.64rem;line-height:1.2}.tli small{font-size:.56rem}
+ .tg{gap:3px}.tlleft{gap:5px}
+}
 </style>
 <div class="wrap">
 <header>
@@ -1097,6 +1153,8 @@ function renderFlw(){const box=$("#flw");if(!box)return;const f=fwState();
  box.innerHTML=`<div class="fh"><h2>語音跟練</h2><div class="fset"><label>語音<select data-fwset="voice"><option value="1" ${f.voice?"selected":""}>開</option><option value="0" ${f.voice?"":"selected"}>關</option></select></label>
   <label>語速<select data-fwset="rate">${[[.85,"慢"],[1,"正常"],[1.15,"快"]].map(([v,t])=>`<option value="${v}" ${f.rate==v?"selected":""}>${t}</option>`).join("")}</select></label>
   <label>提示<select data-fwset="full"><option value="0" ${f.full?"":"selected"}>只念重點</option><option value="1" ${f.full?"selected":""}>念完整</option></select></label>
+  <label>滴聲<select data-fwset="tick"><option value="sec" ${(f.tick||"sec")==="sec"?"selected":""}>每秒</option><option value="ten" ${f.tick==="ten"?"selected":""}>只在報時和最後</option></select></label>
+  <label>報時<select data-fwset="talk"><option value="1" ${f.talk!==false?"selected":""}>每十秒念剩幾秒</option><option value="0" ${f.talk===false?"selected":""}>關</option></select></label>
   <label>念完提示後準備<select data-fwset="prep">${[3,5,10,15].map(v=>`<option value="${v}" ${f.prep==v?"selected":""}>${v} 秒</option>`).join("")}</select></label></div><button type="button" class="fgo" data-fwgo="1" ${all.length?"":"disabled"}>開始 ▶　${sel.map(d=>d.n).join("＋")||"先選一堂"}${all.length?"・約 "+fwMin(all,f.prep)+" 分":""}</button><p>點圓圈選課，可以接著做好幾堂・按住 ≡ 拖曳換順序・點時間換秒數・iPad 側邊靜音要關掉</p></div>
  <div class="fr-list">${FW_DEF.map(d=>{const L=f.r[d.id],on=f.pick.includes(d.id);return `<section class="fr ${on?"on":""}">
   <div class="fr-top"><button type="button" class="fr-pick" data-fwpick="${d.id}" aria-label="選這堂">${on?"✓":""}</button><b>${d.n}</b><small>約 ${fwMin(L,f.prep)} 分・${L.length} 個</small></div>
@@ -1121,7 +1179,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-fwpick],[d
  if(b.dataset.fwaddopen){fwAdd=b.dataset.fwaddopen;fwOpen=null;fwFull(true);fwAddDraw();return}
  if(b.dataset.fw){const [id,i,a]=b.dataset.fw.split("|");if(a==="x"){f.r[id].splice(+i,1);fwOpen=null;persist();renderFlw()}return}
  if(b.dataset.fwgo){const list=FW_DEF.filter(d=>f.pick.includes(d.id)).flatMap(d=>f.r[d.id]);if(list.length)fwStart(list,FW_DEF.filter(d=>f.pick.includes(d.id)).map(d=>d.n).join("＋"));}});
-document.addEventListener("change",e=>{const t=e.target;if(t.dataset.fwset){const f=fwState(),k=t.dataset.fwset;f[k]=k==="voice"||k==="full"?t.value==="1":+t.value;persist();renderFlw();}});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.fwset){const f=fwState(),k=t.dataset.fwset;f[k]=k==="voice"||k==="full"||k==="talk"?t.value==="1":k==="tick"?t.value:+t.value;persist();renderFlw();}});
 /* 拖曳換順序（手指或滑鼠，按住 ≡） */
 let fwDrag=null;
 document.addEventListener("pointerdown",e=>{const h=e.target.closest(".fdrag");if(!h)return;const li=h.closest("li"),ol=li.parentNode;e.preventDefault();
@@ -1140,7 +1198,7 @@ try{fpVoices();speechSynthesis.onvoiceschanged=fpVoices}catch(e){}
 function fpUnlock(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
  try{fpAc=fpAc||new (window.AudioContext||window.webkitAudioContext)();if(fpAc.state!=="running")fpAc.resume()}catch(e){}
  try{if(!fpSil){fpSil=new Audio("data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==");fpSil.loop=true;fpSil.setAttribute("playsinline","")}fpSil.play().catch(()=>{})}catch(e){}}
-function fpBeep(fq=880,d=.15){try{if(!fpAc)return;if(fpAc.state!=="running")fpAc.resume();const o=fpAc.createOscillator(),g=fpAc.createGain();o.frequency.value=fq;o.connect(g);g.connect(fpAc.destination);g.gain.setValueAtTime(.6,fpAc.currentTime);g.gain.exponentialRampToValueAtTime(.001,fpAc.currentTime+d);o.start();o.stop(fpAc.currentTime+d)}catch(e){}}
+function fpBeep(fq=880,d=.15,vol=.6){try{if(!fpAc)return;if(fpAc.state!=="running")fpAc.resume();const o=fpAc.createOscillator(),g=fpAc.createGain();o.frequency.value=fq;o.connect(g);g.connect(fpAc.destination);g.gain.setValueAtTime(vol,fpAc.currentTime);g.gain.exponentialRampToValueAtTime(.001,fpAc.currentTime+d);o.start();o.stop(fpAc.currentTime+d)}catch(e){}}
 function fpSay(t,done){const f=fwState();if(!f.voice||!window.speechSynthesis){done&&done();return}
  try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="zh-TW";if(fpVoice)u.voice=fpVoice;u.rate=f.rate||1;let fin=false;const end=()=>{if(fin)return;fin=true;done&&done()};
   u.onend=end;u.onerror=end;setTimeout(end,Math.max(3000,t.length*260/(f.rate||1)));speechSynthesis.speak(u)}catch(e){done&&done()}}
@@ -1160,13 +1218,17 @@ function fpNext(d){try{speechSynthesis.cancel()}catch(e){}FP.i+=d;if(FP.i<0)FP.i
 function fpFinish(){clearTimeout(FP.t);fpBeep(990,.4);setTimeout(()=>fpBeep(1180,.5),450);fpSay("完成，今天辛苦了。");fpLock(false);const sc=$("#scrim");
  sc.innerHTML=`<div class="fplay fdone"><div style="font-size:4rem">✓</div><h2>${FP.title}完成</h2><p class="fcue">${FP.steps.length} 段都做完了。</p><button class="fgo" data-fp="close" style="min-width:180px">好</button></div>`;FP.done=true}
 function fpSpeakNum(n){if(fpVoiceOn())fpSay(FP_NUM[n]||String(n));else fpBeep(660,.1)}
-function fpTick(){clearTimeout(FP.t);if(!FP||FP.done||!FP.run)return;const now=Date.now();
- if(FP.ph==="prep"){if(!FP.talking){const left=Math.ceil((FP.end-now)/1000);if(left<=3&&left>0&&left!==FP.last){FP.last=left;fpBeep(660,.12)}if(now>=FP.end){fpHold();}}}
- else{const left=Math.ceil((FP.end-now)/1000),gone=Math.floor((now-(FP.end-FP.total*1000))/1000);
-  if(left<=3&&left>0){if(left!==FP.last){FP.last=left;fpBeep(880,.14)}}
-  else if(gone>0&&gone%10===0&&gone!==FP.ten){FP.ten=gone;fpBeep(520,.08)}
+function fpCn(n){const d=FP_NUM;if(n<=10)return d[n];if(n<20)return "十"+(n%10?d[n%10]:"");return d[Math.floor(n/10)]+"十"+(n%10?d[n%10]:"")}
+function fpLeftTalk(t){const m=Math.floor(t/60),x=t%60;return "還有"+(m?fpCn(m)+"分"+(x===30?"半":x?fpCn(x)+"秒":"鐘"):fpCn(x)+"秒")}
+function fpTick(){clearTimeout(FP.t);if(!FP||FP.done||!FP.run)return;const now=Date.now(),f=fwState(),tick=f.tick||"sec";
+ if(FP.ph==="prep"){if(!FP.talking){const left=Math.ceil((FP.end-now)/1000);if(left>0&&left!==FP.last){FP.last=left;if(left<=3)fpBeep(660,.12);else if(tick==="sec")fpBeep(440,.05,.25)}if(now>=FP.end){fpHold();}}}
+ else{const left=Math.ceil((FP.end-now)/1000);
+  if(left>0&&left!==FP.last){FP.last=left;
+   if(left<=3)fpBeep(880,.14);
+   else if(left%10===0&&left<FP.total){if(f.talk!==false&&fpVoiceOn())fpSay(fpLeftTalk(left));else fpBeep(560,.09,.4)}
+   else if(tick==="sec")fpBeep(440,.05,.25)}
   if(now>=FP.end){fpBeep(1180,.35);FP.i++;if(FP.i>=FP.steps.length){fpFinish();return}fpEnter();return}}
- fpPaint();FP.t=setTimeout(fpTick,150)}
+ fpPaint();FP.t=setTimeout(fpTick,120)}
 function fpRemain(){if(!FP)return 0;if(!FP.run)return FP.left;if(FP.ph==="prep"&&FP.talking)return FP.total;return Math.max(0,(FP.end-Date.now())/1000)}
 function fpPaint(){const c=document.getElementById("fpc");if(!c||!FP)return;const r=fpRemain(),sec=Math.ceil(r);c.textContent=sec>=60?Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0"):sec;
  const ring=document.getElementById("fpring");if(ring)ring.style.strokeDashoffset=(339.3*(1-Math.min(1,r/FP.total))).toFixed(1);
