@@ -1220,7 +1220,7 @@ function fpFinish(){clearTimeout(FP.t);fpBeep(990,.4);setTimeout(()=>fpBeep(1180
 function fpSpeakNum(n){if(fpVoiceOn())fpSay(FP_NUM[n]||String(n));else fpBeep(660,.1)}
 function fpCn(n){const d=FP_NUM;if(n<=10)return d[n];if(n<20)return "十"+(n%10?d[n%10]:"");return d[Math.floor(n/10)]+"十"+(n%10?d[n%10]:"")}
 function fpLeftTalk(t){const m=Math.floor(t/60),x=t%60;return "還有"+(m?fpCn(m)+"分"+(x===30?"半":x?fpCn(x)+"秒":"鐘"):fpCn(x)+"秒")}
-function fpUp(e){const m=Math.floor(e/60),x=e%60;if(!m)return fpCn(x);const mm=m===2?"兩":fpCn(m);return x===0?mm+"分鐘":x===30?mm+"分半":mm+"分"+fpCn(x)}
+function fpUp(e){const m=Math.floor(e/60),x=e%60;return x===0?(m===2?"兩":fpCn(m))+"分鐘":fpCn(x)}
 function fpTick(){clearTimeout(FP.t);if(!FP||FP.done||!FP.run)return;const now=Date.now(),f=fwState(),tick=f.tick||"sec";
  if(FP.ph==="prep"){if(!FP.talking){const left=Math.ceil((FP.end-now)/1000);if(left>0&&left!==FP.last){FP.last=left;if(left<=3)fpBeep(660,.12);else if(tick==="sec")fpBeep(440,.05,.25)}if(now>=FP.end){fpHold();}}}
  else{const left=Math.ceil((FP.end-now)/1000);
