@@ -999,6 +999,30 @@ button.mh{font-family:var(--display);font-size:.95rem;color:var(--c);cursor:poin
 .tm-note{margin:-6px 0 0;text-align:center;color:var(--mute);font-size:.85rem}
 .ftm .tm-pre.tm-c6{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (min-width:600px){.ftm .tm-pre.tm-c6{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+/* 純計時：精簡一頁 */
+.ftm{padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(12px + env(safe-area-inset-bottom,0px))!important}
+.ftm .tm-in{gap:12px;width:min(520px,100%)}
+.ftm .tm-h{display:flex;align-items:center;gap:10px}
+.ftm .tm-seg{flex:1;padding:3px;border-radius:12px}.ftm .tm-seg button{height:36px;font-size:.95rem}
+.tm-x{border:0;background:var(--bg);color:var(--mute);width:40px;height:40px;border-radius:50%;font-size:1.3rem;cursor:pointer;flex:none}
+.ftm .tm-big{font-size:clamp(3rem,13vh,5rem);margin:2px 0}
+.tm-chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.tm-chips button,.tm-line button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;height:38px;font:inherit;font-size:.88rem;cursor:pointer;min-width:0;padding:0 2px;white-space:nowrap}
+.tm-chips button.on,.tm-line button.on{background:var(--chain);color:#fff;border-color:var(--chain)}
+.ftm .tm-sts{grid-template-columns:1fr 1fr;gap:8px}
+.ftm .tm-st{padding:4px 4px 4px 12px;border-radius:12px}
+.ftm .tm-st.wide{grid-column:1/-1}
+.ftm .tm-st button{min-width:40px;height:38px}
+.ftm .tm-st b{min-width:30px;font-size:1.15rem;white-space:nowrap}
+.ftm .tm-st.wide b{min-width:120px}
+.ftm .tm-sts>*{min-width:0}.ftm .tm-st{gap:4px}.ftm .tm-st div{gap:3px;flex:none}
+@media (max-width:420px){.ftm .tm-st:not(.wide) button{min-width:34px;width:34px}.ftm .tm-st:not(.wide) b{min-width:26px}.ftm .tm-st span{font-size:.8rem}.ftm .tm-st{padding-left:9px}}
+.tm-line{display:flex;align-items:center;gap:6px}
+.tm-line span{color:var(--mute);font-size:.8rem;width:30px;flex:none}
+.tm-line button{flex:1}
+.tm-line .tm-try{flex:none;width:44px}
+.ftm .fgo{padding:14px;font-size:1.1rem}
 /* ===== 一頁看完：iPad 橫放不用捲 ===== */
 @media (min-width:900px) and (orientation:landscape){
  .wrap{padding-block:6px}
@@ -1243,18 +1267,17 @@ function tmStart(){const t=tmState(),steps=[];for(let r=1;r<=t.sets;r++){steps.p
  fwFull(true);FP={pace:t.pace||2,steps,title:t.mode==="cnt"?"數數":"純計時",i:0,ph:"prep",end:0,left:0,run:true,talking:false,last:-1};fpUnlock();fpLock(true);fpEnter()}
 function tmDraw(){const t=tmState(),sc=$("#scrim");sc.hidden=false;const mm=Math.floor(t.sec/60),ss=t.sec%60;
  const PRE=[30,60,120,180,300,600,900,1200,1800];
- const step=(lab,val,dn,up,dl,ul)=>`<div class="tm-st"><span>${lab}</span><div><button type="button" data-tm="${dn}">${dl}</button><b>${val}</b><button type="button" data-tm="${up}">${ul}</button></div></div>`;
- const C=t.mode==="cnt",CPRE=[10,15,20,30,50,100],f=fwState();
+ const step=(lab,val,dn,up,dl,ul,cls="")=>`<div class="tm-st ${cls}"><span>${lab}</span><div><button type="button" data-tm="${dn}">${dl}</button><b>${val}</b><button type="button" data-tm="${up}">${ul}</button></div></div>`;
+ const C=t.mode==="cnt",CPRE=[10,15,20,30,50,100],TPRE=[30,60,120,180,300,600],f=fwState();
+ const chips=(arr,cur,key,fmt)=>arr.map(v=>`<button type="button" class="${v==cur?"on":""}" data-tm="${key}|${v}">${fmt(v)}</button>`).join("");
  sc.innerHTML=`<div class="fadd ftm" role="dialog" aria-modal="true"><div class="tm-in">
-  <div class="tm-h"><h2>純計時</h2><button type="button" class="fr-rs" data-tm="x">關閉</button></div>
-  <div class="tm-seg"><button type="button" class="${C?"on":""}" data-tm="mode|cnt">數次數</button><button type="button" class="${C?"":"on"}" data-tm="mode|sec">計秒數</button></div>
+  <div class="tm-h"><div class="tm-seg"><button type="button" class="${C?"on":""}" data-tm="mode|cnt">數次數</button><button type="button" class="${C?"":"on"}" data-tm="mode|sec">計秒數</button></div><button type="button" class="tm-x" data-tm="x" aria-label="關閉">×</button></div>
   <div class="tm-big">${C?`${t.cnt}<small> 下</small>`:fwFmt(t.sec)}</div>
-  ${C?`<p class="tm-note">念「一、二、三…」，每十下滴一聲念「十、二十…」。節奏可以邊做邊按快慢。</p>`:""}
-  <section class="tm-sec"><h3>${C?"常用次數":"常用時間"}</h3><div class="tm-pre ${C?"tm-c6":""}">${(C?CPRE:PRE).map(v=>`<button type="button" class="${v===(C?t.cnt:t.sec)?"on":""}" data-tm="${C?"cset":"set"}|${v}">${C?v+" 下":fwFmt(v)}</button>`).join("")}</div></section>
-  <section class="tm-sec"><h3>自己調</h3><div class="tm-sts">${C?step("次數",t.cnt,"c|-1","c|1","－","＋")+step("節奏",t.pace.toFixed(2).replace(/0$/,"")+" 秒一下","p|-0.25","p|0.25","快","慢"):step("分",mm,"m|-1","m|1","－","＋")+step("秒",ss,"s|-10","s|10","－10","＋10")}${step("組數",t.sets,"n|-1","n|1","－","＋")}</div></section>
-  ${t.sets>1?`<section class="tm-sec"><h3>組間休息</h3><div class="tm-pre tm-rest">${[0,10,15,30,60].map(v=>`<button type="button" class="${v===t.rest?"on":""}" data-tm="r|${v}">${v?fwFmt(v):"不休"}</button>`).join("")}</div></section>`:""}
-  <section class="tm-sec"><h3>念的速度</h3><div class="tm-pre tm-rest">${[[.8,"慢"],[1,"正常"],[1.2,"快"],[1.45,"很快"]].map(([v,l])=>`<button type="button" class="${(f.rate||1)==v?"on":""}" data-tm="rate|${v}">${l}</button>`).join("")}<button type="button" data-tm="try">試聽</button></div></section>
-  <button type="button" class="fgo" data-tm="go">開始 ▶　${C?`${t.cnt} 下`:fwFmt(t.sec)}${t.sets>1?` × ${t.sets} 組`:""}</button></div></div>`;
+  <div class="tm-chips">${C?chips(CPRE,t.cnt,"cset",v=>v):chips(TPRE,t.sec,"set",v=>v<60?v+"秒":v/60+"分")}</div>
+  <div class="tm-sts">${C?step("次數",t.cnt,"c|-1","c|1","－","＋"):step("分",mm,"m|-1","m|1","－","＋")}${step("組數",t.sets,"n|-1","n|1","－","＋")}${C?step("節奏",t.pace.toFixed(2).replace(/0$/,"")+" 秒一下","p|-0.25","p|0.25","快","慢","wide"):step("秒",ss,"s|-10","s|10","－10","＋10","wide")}</div>
+  ${t.sets>1?`<div class="tm-line"><span>休息</span>${chips([0,10,15,30,60],t.rest,"r",v=>v?(v<60?v+"秒":"1分"):"不休")}</div>`:""}
+  <div class="tm-line"><span>念速</span>${chips([.8,1,1.2,1.45],f.rate||1,"rate",v=>({.8:"慢",1:"正常",1.2:"快",1.45:"很快"})[v])}<button type="button" class="tm-try" data-tm="try" aria-label="試聽">▶</button></div>
+  <button type="button" class="fgo" data-tm="go">開始　${C?`${t.cnt} 下`:fwFmt(t.sec)}${t.sets>1?` × ${t.sets} 組`:""}</button></div></div>`;
  sc.onclick=ev=>{const b=ev.target.closest("[data-tm]");if(!b){if(ev.target===sc){sc.hidden=true;fwFull(false)}return}const [a,v]=b.dataset.tm.split("|");
   if(a==="x"){sc.hidden=true;fwFull(false);return}
   if(a==="go"){persist();tmStart();return}
