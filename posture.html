@@ -1268,12 +1268,12 @@ function tmStart(){const t=tmState(),steps=[];for(let r=1;r<=t.sets;r++){steps.p
 function tmDraw(){const t=tmState(),sc=$("#scrim");sc.hidden=false;const mm=Math.floor(t.sec/60),ss=t.sec%60;
  const PRE=[30,60,120,180,300,600,900,1200,1800];
  const step=(lab,val,dn,up,dl,ul,cls="")=>`<div class="tm-st ${cls}"><span>${lab}</span><div><button type="button" data-tm="${dn}">${dl}</button><b>${val}</b><button type="button" data-tm="${up}">${ul}</button></div></div>`;
- const C=t.mode==="cnt",CPRE=[10,15,20,30,50,100],TPRE=[30,60,120,180,300,600],f=fwState();
+ const C=t.mode==="cnt",CPRE=[10,15,20,30,50,60,100],TPRE=[30,60,120,180,300,600],f=fwState();
  const chips=(arr,cur,key,fmt)=>arr.map(v=>`<button type="button" class="${v==cur?"on":""}" data-tm="${key}|${v}">${fmt(v)}</button>`).join("");
  sc.innerHTML=`<div class="fadd ftm" role="dialog" aria-modal="true"><div class="tm-in">
   <div class="tm-h"><div class="tm-seg"><button type="button" class="${C?"on":""}" data-tm="mode|cnt">數次數</button><button type="button" class="${C?"":"on"}" data-tm="mode|sec">計秒數</button></div><button type="button" class="tm-x" data-tm="x" aria-label="關閉">×</button></div>
   <div class="tm-big">${C?`${t.cnt}<small> 下</small>`:fwFmt(t.sec)}</div>
-  <div class="tm-chips">${C?chips(CPRE,t.cnt,"cset",v=>v):chips(TPRE,t.sec,"set",v=>v<60?v+"秒":v/60+"分")}</div>
+  <div class="tm-chips" style="grid-template-columns:repeat(${(C?CPRE:TPRE).length},minmax(0,1fr))">${C?chips(CPRE,t.cnt,"cset",v=>v):chips(TPRE,t.sec,"set",v=>v<60?v+"秒":v/60+"分")}</div>
   <div class="tm-sts">${C?step("次數",t.cnt,"c|-1","c|1","－","＋"):step("分",mm,"m|-1","m|1","－","＋")}${step("組數",t.sets,"n|-1","n|1","－","＋")}${C?step("節奏",t.pace.toFixed(2).replace(/0$/,"")+" 秒一下","p|-0.25","p|0.25","快","慢","wide"):step("秒",ss,"s|-10","s|10","－10","＋10","wide")}</div>
   ${t.sets>1?`<div class="tm-line"><span>休息</span>${chips([0,10,15,30,60],t.rest,"r",v=>v?(v<60?v+"秒":"1分"):"不休")}</div>`:""}
   <div class="tm-line"><span>念速</span>${chips([.8,1,1.2,1.45],f.rate||1,"rate",v=>({.8:"慢",1:"正常",1.2:"快",1.45:"很快"})[v])}<button type="button" class="tm-try" data-tm="try" aria-label="試聽">▶</button></div>
