@@ -1023,6 +1023,20 @@ button.mh{font-family:var(--display);font-size:.95rem;color:var(--c);cursor:poin
 .tm-line button{flex:1}
 .tm-line .tm-try{flex:none;width:44px}
 .ftm .fgo{padding:14px;font-size:1.1rem}
+
+/* 純計時：表單版 */
+.tmrs{display:flex;flex-direction:column;gap:8px}
+.tmr{display:grid;grid-template-columns:44px 44px minmax(0,1fr) 44px 96px;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:5px 6px 5px 10px}
+.tmr-l{color:var(--mute);font-size:.85rem}
+.tmr button{border:0;background:var(--panel);color:var(--ink);border-radius:10px;height:40px;font:inherit;font-size:1.05rem;cursor:pointer}
+.tmr-in{display:flex;align-items:baseline;justify-content:center;gap:3px;min-width:0}
+.tmr-in input{width:100%;min-width:0;max-width:110px;text-align:center;font:inherit;font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums;border:0;border-bottom:1.5px solid var(--line);background:none;color:var(--ink);padding:2px 0;-moz-appearance:textfield}
+.tmr-in input::-webkit-outer-spin-button,.tmr-in input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.tmr-in em{font-style:normal;color:var(--mute);font-size:.8rem}
+.tmr select{font:inherit;font-size:.9rem;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 6px;min-width:0}
+.tmr select.tmr-wide{grid-column:2/5}
+.tmr .tmr-wide+button{grid-column:5}
+@media (max-width:360px){.tmr{grid-template-columns:34px 36px minmax(0,1fr) 36px 82px;gap:4px;padding-left:8px}.tmr-in em{display:none}.tmr select{font-size:.8rem;padding:0 2px}}
 /* ===== 一頁看完：iPad 橫放不用捲 ===== */
 @media (min-width:900px) and (orientation:landscape){
  .wrap{padding-block:6px}
@@ -1265,26 +1279,28 @@ document.addEventListener("pointerup",fwDrop);document.addEventListener("pointer
 function tmState(){const f=fwState();if(!f.tm)f.tm={sec:60,sets:1,rest:15};const t=f.tm;if(!t.mode){t.mode="cnt";t.cnt=20;t.pace=2}return t}
 function tmStart(){const t=tmState(),steps=[];for(let r=1;r<=t.sets;r++){steps.push(t.mode==="cnt"?{k:"_t",n:t.sets>1?`第${fpCn(r)}組`:"數數",cnt:t.cnt,sec:0,side:"",noprep:r>1}:{k:"_t",n:t.sets>1?`第${fpCn(r)}組`:"計時",sec:t.sec,side:"",noprep:r>1});if(r<t.sets&&t.rest)steps.push({k:"_r",n:"休息",sec:t.rest,side:"",noprep:true})}
  fwFull(true);FP={pace:t.pace||2,steps,title:t.mode==="cnt"?"數數":"純計時",i:0,ph:"prep",end:0,left:0,run:true,talking:false,last:-1};fpUnlock();fpLock(true);fpEnter()}
-function tmDraw(){const t=tmState(),sc=$("#scrim");sc.hidden=false;const mm=Math.floor(t.sec/60),ss=t.sec%60;
- const PRE=[30,60,120,180,300,600,900,1200,1800];
- const step=(lab,val,dn,up,dl,ul,cls="")=>`<div class="tm-st ${cls}"><span>${lab}</span><div><button type="button" data-tm="${dn}">${dl}</button><b>${val}</b><button type="button" data-tm="${up}">${ul}</button></div></div>`;
- const C=t.mode==="cnt",CPRE=[10,15,20,30,50,60,100],TPRE=[30,60,120,180,300,600],f=fwState();
- const chips=(arr,cur,key,fmt)=>arr.map(v=>`<button type="button" class="${v==cur?"on":""}" data-tm="${key}|${v}">${fmt(v)}</button>`).join("");
+function tmDraw(){const t=tmState(),sc=$("#scrim");sc.hidden=false;const C=t.mode==="cnt",f=fwState();
+ const F={cnt:{min:1,max:999,st:1,pre:[10,15,20,30,50,60,100],fmt:v=>v+" 下"},sets:{min:1,max:20,st:1,pre:[1,2,3,4,5,10],fmt:v=>v+" 組"},
+  pace:{min:.5,max:10,st:.25,pre:[.5,.75,1,1.5,2,3,5],fmt:v=>v+" 秒一下"},rest:{min:0,max:600,st:5,pre:[0,10,15,30,60,90,120],fmt:v=>v?fwFmt(v):"不休息"},
+  sec:{min:10,max:7200,st:10,pre:[30,60,120,180,300,600,900,1200,1800],fmt:v=>fwFmt(v)}};
+ const row=(lab,k,unit)=>{const d=F[k],v=t[k];return `<div class="tmr"><span class="tmr-l">${lab}</span><button type="button" data-tm="d|${k}|-1" aria-label="少一點">－</button>
+  <label class="tmr-in"><input type="number" inputmode="decimal" step="${d.st}" min="${d.min}" max="${d.max}" value="${k==="sec"?Math.round(v):v}" data-tmk="${k}"><em>${unit}</em></label>
+  <button type="button" data-tm="d|${k}|1" aria-label="多一點">＋</button>
+  <select data-tmk="${k}" aria-label="${lab}常用"><option value="">常用</option>${d.pre.map(x=>`<option value="${x}" ${x==v?"selected":""}>${d.fmt(x)}</option>`).join("")}</select></div>`};
  sc.innerHTML=`<div class="fadd ftm" role="dialog" aria-modal="true"><div class="tm-in">
   <div class="tm-h"><div class="tm-seg"><button type="button" class="${C?"on":""}" data-tm="mode|cnt">數次數</button><button type="button" class="${C?"":"on"}" data-tm="mode|sec">計秒數</button></div><button type="button" class="tm-x" data-tm="x" aria-label="關閉">×</button></div>
-  <div class="tm-big">${C?`${t.cnt}<small> 下</small>`:fwFmt(t.sec)}</div>
-  <div class="tm-chips" style="grid-template-columns:repeat(${(C?CPRE:TPRE).length},minmax(0,1fr))">${C?chips(CPRE,t.cnt,"cset",v=>v):chips(TPRE,t.sec,"set",v=>v<60?v+"秒":v/60+"分")}</div>
-  <div class="tm-sts">${C?step("次數",t.cnt,"c|-1","c|1","－","＋"):step("分",mm,"m|-1","m|1","－","＋")}${step("組數",t.sets,"n|-1","n|1","－","＋")}${C?step("節奏",t.pace.toFixed(2).replace(/0$/,"")+" 秒一下","p|-0.25","p|0.25","快","慢","wide"):step("秒",ss,"s|-10","s|10","－10","＋10","wide")}</div>
-  ${t.sets>1?`<div class="tm-line"><span>休息</span>${chips([0,10,15,30,60],t.rest,"r",v=>v?(v<60?v+"秒":"1分"):"不休")}</div>`:""}
-  <div class="tm-line"><span>念速</span>${chips([.8,1,1.2,1.45],f.rate||1,"rate",v=>({.8:"慢",1:"正常",1.2:"快",1.45:"很快"})[v])}<button type="button" class="tm-try" data-tm="try" aria-label="試聽">▶</button></div>
-  <button type="button" class="fgo" data-tm="go">開始　${C?`${t.cnt} 下`:fwFmt(t.sec)}${t.sets>1?` × ${t.sets} 組`:""}</button></div></div>`;
- sc.onclick=ev=>{const b=ev.target.closest("[data-tm]");if(!b){if(ev.target===sc){sc.hidden=true;fwFull(false)}return}const [a,v]=b.dataset.tm.split("|");
+  <div class="tm-big">${C?`${t.cnt}<small> 下</small>`:fwFmt(t.sec)}${t.sets>1?`<small> × ${t.sets}</small>`:""}</div>
+  <div class="tmrs">${C?row("次數","cnt","下")+row("節奏","pace","秒"):row("時間","sec","秒")}${row("組數","sets","組")}${t.sets>1?row("休息","rest","秒"):""}
+   <div class="tmr"><span class="tmr-l">念速</span><select data-tmk="rate" class="tmr-wide">${[[.8,"慢"],[1,"正常"],[1.2,"快"],[1.45,"很快"]].map(([v,l])=>`<option value="${v}" ${(f.rate||1)==v?"selected":""}>${l}</option>`).join("")}</select><button type="button" data-tm="try" aria-label="試聽">▶</button></div></div>
+  <button type="button" class="fgo" data-tm="go">開始</button></div></div>`;
+ const clamp=(k,v)=>{const d=F[k];v=Math.round(v/d.st)*d.st;return Math.max(d.min,Math.min(d.max,+v.toFixed(2)))};
+ sc.onclick=ev=>{const b=ev.target.closest("[data-tm]");if(!b){if(ev.target===sc){sc.hidden=true;fwFull(false)}return}const [a,v,w]=b.dataset.tm.split("|");
   if(a==="x"){sc.hidden=true;fwFull(false);return}
   if(a==="go"){persist();tmStart();return}
   if(a==="try"){fpUnlock();fpSay("一、二、三、四、五");return}
-  if(a==="mode")t.mode=v;else if(a==="cset")t.cnt=+v;else if(a==="c")t.cnt=Math.max(1,Math.min(999,t.cnt+ +v));else if(a==="p")t.pace=Math.max(.5,Math.min(10,t.pace+ +v));else if(a==="rate")fwState().rate=+v;else
-  if(a==="set")t.sec=+v;else if(a==="m")t.sec=Math.max(10,t.sec+60*v);else if(a==="s")t.sec=Math.max(10,t.sec+ +v);else if(a==="n")t.sets=Math.max(1,Math.min(20,t.sets+ +v));else if(a==="r")t.rest=+v;
-  persist();tmDraw()}}
+  if(a==="mode")t.mode=v;else if(a==="d")t[v]=clamp(v,t[v]+F[v].st*w);
+  persist();tmDraw()};
+ sc.onchange=ev=>{const el=ev.target,k=el.dataset.tmk;if(!k||el.value==="")return;if(k==="rate")f.rate=+el.value;else{const n=parseFloat(el.value);if(isNaN(n))return;t[k]=clamp(k,n)}persist();tmDraw()}}
 document.addEventListener("click",e=>{if(e.target.closest("[data-tmopen]")){fwFull(true);tmDraw()}});
 
 /* 播放器 */
