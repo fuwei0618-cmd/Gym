@@ -134,6 +134,16 @@ label.lab span{font-size:12px;color:var(--ink-3)}
 .bar i{position:absolute;inset:0 auto 0 0;background:var(--moss);display:block}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:rgba(60,58,52,.10);border-radius:12px;padding:3px}
 .seg button{border:0;background:transparent;padding:7px 2px;color:var(--ink-2);font-size:14px;border-radius:9px;min-width:0}
+.rtl{display:flex;flex-direction:column;gap:8px}
+.rtc,.rts{display:flex;align-items:center;gap:8px;background:var(--card-solid);border-radius:12px;padding:10px 12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.rtc.drg,.rts.drg{box-shadow:0 6px 18px rgba(0,0,0,.18);outline:2px solid rgba(60,58,52,.25)}
+.rtdr{color:var(--ink-2);opacity:.55;cursor:grab;touch-action:none;padding:8px 2px;letter-spacing:-2px;user-select:none}
+.rtm{flex:1;min-width:0}.rtm b{display:block;font-size:16px}.rtm small{display:block;color:var(--ink-2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtf{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.rtg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--ink-2)}
+.rtg label{display:flex;align-items:center;gap:3px}.rtg .num{width:52px;text-align:center}.rtg select{width:auto}
+.rtnow{text-align:center;font-size:22px;font-weight:700;margin-top:-4px}.rtnext{text-align:center;color:var(--ink-2);font-size:13.5px}
+.rtsteps{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.rtsteps span{font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(60,58,52,.08);color:var(--ink-2)}
+.rtsteps span.cur{background:var(--ink);color:#fff}.rtsteps span.dn{text-decoration:line-through;opacity:.5}
 .seg button.on{background:var(--card-solid);color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .presets{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 
@@ -582,6 +592,7 @@ function vYoga(){
 }
 
 /* ---------- views ---------- */
+
 let tab=(location.hash.match(/tab=(today|log|plan|yoga|body|move|timer|posture)/)||[])[1]||"posture";if(tab==="move")tab="posture";let planDay=new Date().getDay(), logConfirm=null, bodyConfirm=null;
 const ties='';
 const subSeg=()=>tab==="timer"?`<button class="link back" data-tab="today">← 今日</button>`:"";
@@ -836,8 +847,8 @@ function restFromSet(){T.mode="rest";T.fromSet=true;T.total=T.left=n(getPlan().r
 function vTimer(){
   return subSeg()+`
   <section class="panel ties stack">
-    <div class="seg"><button class="${T.mode==="rest"?"on":""}" data-act="t-mode" data-m="rest">組間休息</button><button class="${T.mode==="interval"?"on":""}" data-act="t-mode" data-m="interval">間歇訓練</button><button class="${T.mode==="rep"?"on":""}" data-act="t-mode" data-m="rep">次數倒數</button></div>
-    ${T.mode==="rep"?vRep():`
+    <div class="seg"><button class="${T.mode==="rest"?"on":""}" data-act="t-mode" data-m="rest">組間休息</button><button class="${T.mode==="interval"?"on":""}" data-act="t-mode" data-m="interval">間歇訓練</button><button class="${T.mode==="rep"?"on":""}" data-act="t-mode" data-m="rep">次數倒數</button><button class="${T.mode==="plan"?"on":""}" data-act="t-mode" data-m="plan">我的方案</button></div>
+    ${T.mode==="plan"?vRoutines():T.mode==="rep"?vRep():`
     <div class="phase" id="tphase"></div>
     <div class="clock" id="clock">0:00</div>
     <div class="bar"><i id="tbar"></i></div>
@@ -852,6 +863,90 @@ function vTimer(){
   </section>
   <p class="note" style="text-align:center">${T.mode==="rep"?"每一下會嗶；出去高音、回來低音，最後三下音比較高。做到一半也能拉滑桿或按快慢調節奏。":"最後三秒會短嗶提醒；倒數期間螢幕會盡量保持亮著。"}</p>`;
 }
+
+
+/* ---------- 12/28：我的方案（自己加、命名、修改；動作照順序跑；順序用拖曳） ---------- */
+const RT_SEED=[
+ {id:"rt_brush",n:"刷牙",steps:[{n:"刷牙",t:"time",sec:10,sets:10,rest:0}]},
+ {id:"rt_neck1",n:"肩頸・躺",steps:[{n:"W 上下滑",t:"rep",reps:10,sets:2,rest:20},{n:"內外旋招財貓",t:"rep",reps:10,sets:2,rest:20},{n:"雙手合十・上吸下吐",t:"rep",reps:10,sets:1,rest:0}]},
+ {id:"rt_neck2",n:"肩頸・靠牆",steps:[{n:"摸耳夾背",t:"rep",reps:10,sets:2,rest:20},{n:"肩外旋",t:"rep",reps:10,sets:2,rest:20},{n:"雙臂後收",t:"rep",reps:10,sets:2,rest:20},{n:"棍子練背",t:"rep",reps:10,sets:2,rest:20}]},
+ {id:"rt_core",n:"核心",steps:[{n:"真空腹・開機",t:"time",sec:10,sets:10,rest:5},{n:"臀橋",t:"rep",reps:15,sets:1,rest:0},{n:"鑽石舉腿",t:"rep",reps:10,sets:1,rest:0},{n:"真空腹・補電",t:"time",sec:10,sets:5,rest:5},{n:"反向捲腹",t:"rep",reps:10,sets:1,rest:0},{n:"仰臥舉腿",t:"rep",reps:10,sets:1,rest:0}]}];
+const rtList=()=>{const d=docs.get("routines");return d&&d.list?d.list:JSON.parse(JSON.stringify(RT_SEED));};
+const rtSave=L=>write("routines",{type:"routines",list:L});
+let rtEdit=null;   /* 正在改的方案（副本） */
+const RN={on:false,r:null,si:0,set:1,phase:"ready",end:0,left:0,running:false,tick:null};
+const rtDesc=st=>st.t==="time"?`${st.sec} 秒 × ${st.sets} 組`+(st.rest?`・休息 ${st.rest} 秒`:"・不休息"):`${st.reps} 下 × ${st.sets} 組`+(st.sets>1&&st.rest?`・休息 ${st.rest} 秒`:"");
+function vRoutines(){
+  if(rtEdit)return vRtEdit();
+  if(RN.on)return vRtRun();
+  const L=rtList();
+  return `<div class="rtl" data-rtlist>${L.map((r,i)=>`<div class="rtc" data-ri="${i}"><span class="rtdr" data-rtdrag>⋮⋮</span><div class="rtm"><b>${esc(r.n)}</b><small>${r.steps.map(s=>esc(s.n)).join(" → ")}</small></div><button class="btn small ghost" data-ra="edit" data-i="${i}">改</button><button class="btn small solid" data-ra="go" data-i="${i}">開始</button></div>`).join("")}</div>
+   <button class="btn ghost" data-ra="new" style="width:100%">＋ 新增方案</button><p class="note" style="text-align:center;margin:0">按住 ⋮⋮ 拖曳換順序</p>`;}
+function vRtEdit(){const r=rtEdit;
+  return `<label class="lab"><span>方案名稱</span><input class="line" id="rtn" value="${esc(r.n)}"></label>
+  <div class="rtl" data-rtsteps>${r.steps.map((st,i)=>`<div class="rts" data-si="${i}"><span class="rtdr" data-rtdrag>⋮⋮</span><div class="rtf">
+     <input class="line" data-sf="n" value="${esc(st.n)}" placeholder="動作名稱">
+     <div class="rtg"><select class="line" data-sf="t"><option value="rep" ${st.t==="rep"?"selected":""}>數次數</option><option value="time" ${st.t==="time"?"selected":""}>計時</option></select>
+     ${st.t==="time"?`<label><input class="line num" data-sf="sec" inputmode="numeric" value="${st.sec||10}">秒</label>`:`<label><input class="line num" data-sf="reps" inputmode="numeric" value="${st.reps||10}">下</label>`}
+     <label>×<input class="line num" data-sf="sets" inputmode="numeric" value="${st.sets||1}">組</label><label>休息<input class="line num" data-sf="rest" inputmode="numeric" value="${st.rest||0}">秒</label></div></div>
+     <button class="btn small ghost" data-ra="sdel" data-i="${i}">✕</button></div>`).join("")}</div>
+  <button class="btn ghost" data-ra="sadd" style="width:100%">＋ 加一個動作</button>
+  <div class="row between"><button class="btn small ghost" data-ra="rdel" style="color:#A0453A">刪除方案</button><span><button class="btn ghost" data-ra="cancel">取消</button> <button class="btn solid" data-ra="save">存起來</button></span></div>
+  <p class="note" style="margin:0">按住 ⋮⋮ 拖曳換動作順序。「數次數」做完按一下「完成這組」；「計時」會自己倒數。</p>`;}
+function vRtRun(){const r=RN.r,st=r.steps[RN.si],nx=r.steps[RN.si+1];
+  return `<div class="phase" id="rnph"></div><div class="rtnow" id="rnname"></div><div class="clock" id="rnclock">0:00</div><div class="bar"><i id="rnbar"></i></div>
+   <div class="rtnext" id="rnnext"></div>
+   <div class="row" style="justify-content:center;flex-wrap:wrap;gap:8px"><button class="btn solid" data-ra="tap" id="rntap" style="min-width:140px">開始</button><button class="btn ghost" data-ra="skip">跳過這個</button><button class="btn ghost" data-ra="stop">結束</button></div>
+   <div class="rtsteps">${r.steps.map((s,i)=>`<span class="${i<RN.si?"dn":i===RN.si?"cur":""}">${esc(s.n)}</span>`).join("")}</div>`;}
+function rnGo(i){const r=rtList()[i];if(!r||!r.steps.length)return;Object.assign(RN,{on:true,r,si:0,set:1,phase:"ready",running:true,left:5,end:Date.now()+5000});unlockAudio();lock(true);render();rnLoop();}
+function rnStop(){clearTimeout(RN.tick);RN.on=false;RN.running=false;lock(false);render();}
+function rnWork(){const st=RN.r.steps[RN.si];RN.phase="work";if(st.t==="time"){RN.left=+st.sec||10;RN.end=Date.now()+RN.left*1000;}beep(990,.25);}
+function rnSetDone(){const st=RN.r.steps[RN.si];
+  if(RN.set<(+st.sets||1)){RN.set++;if(+st.rest>0){RN.phase="rest";RN.left=+st.rest;RN.end=Date.now()+RN.left*1000;beep(520,.3);}else rnWork();}
+  else rnNext();}
+function rnNext(){RN.si++;RN.set=1;if(RN.si>=RN.r.steps.length){RN.phase="done";RN.running=false;beep(990,.5);setTimeout(()=>beep(990,.5),600);lock(false);render();rnPaint();return;}
+  RN.phase="ready";RN.left=5;RN.end=Date.now()+5000;beep(700,.2);render();}
+function rnLoop(){clearTimeout(RN.tick);if(!RN.on)return;
+  if(RN.running&&(RN.phase==="ready"||RN.phase==="rest"||(RN.phase==="work"&&RN.r.steps[RN.si].t==="time"))){
+    RN.left=(RN.end-Date.now())/1000;
+    if(RN.left<=3.05&&RN.left>0&&Math.abs(RN.left-Math.round(RN.left))<.06)beep(660,.08);
+    if(RN.left<=0){if(RN.phase==="work")rnSetDone();else rnWork();}}
+  rnPaint();RN.tick=setTimeout(rnLoop,100);}
+function rnPaint(){const c=$("#rnclock");if(!c||!RN.on)return;const r=RN.r,st=r.steps[RN.si]||{},nx=r.steps[RN.si+1];
+  const tot=RN.phase==="ready"?5:RN.phase==="rest"?(+st.rest||1):(+st.sec||1);
+  $("#rnph").textContent=RN.phase==="done"?"完成 🎉":`${r.n}・第 ${RN.si+1} / ${r.steps.length} 個動作`+(RN.phase==="done"?"":`・第 ${RN.set} / ${st.sets||1} 組`)+(RN.running?"":"・暫停中");
+  $("#rnname").textContent=RN.phase==="done"?"今天的「"+r.n+"」做完了":RN.phase==="ready"?"準備："+st.n:RN.phase==="rest"?"休息一下":st.n;
+  const isRep=RN.phase==="work"&&st.t==="rep";
+  c.textContent=RN.phase==="done"?"✓":isRep?`${st.reps} 下`:fmt(Math.max(0,Math.ceil(RN.left)));
+  $("#rnbar").style.width=(isRep||RN.phase==="done"?100:Math.max(0,Math.min(1,1-RN.left/tot))*100)+"%";
+  $("#rnnext").textContent=RN.phase==="done"?"":nx?"下一個："+nx.n+"（"+rtDesc(nx)+"）":"這是最後一個動作";
+  $("#rntap").textContent=RN.phase==="done"?"再做一次":isRep?"完成這組":RN.running?"暫停":"繼續";}
+function rtDrag(listSel,rowSel,onDone){document.addEventListener("pointerdown",e=>{const h=e.target.closest("[data-rtdrag]");if(!h)return;const L=h.closest(listSel);if(!L)return;e.preventDefault();
+  const row=h.closest(rowSel);row.classList.add("drg");
+  const mv=ev=>{const y=ev.clientY;const t=[...L.querySelectorAll(rowSel)].find(x=>x!==row&&(()=>{const b=x.getBoundingClientRect();return y>b.top&&y<b.bottom;})());
+    if(t){const b=t.getBoundingClientRect();L.insertBefore(row,y<b.top+b.height/2?t:t.nextSibling);}};
+  const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);row.classList.remove("drg");onDone([...L.querySelectorAll(rowSel)]);};
+  addEventListener("pointermove",mv);addEventListener("pointerup",up);});}
+rtDrag("[data-rtlist]",".rtc",rows=>{const L=rtList();rtSave(rows.map(x=>L[+x.dataset.ri]));render();});
+rtDrag("[data-rtsteps]",".rts",rows=>{rtKeep();rtEdit.steps=rows.map(x=>rtEdit.steps[+x.dataset.si]);render();});
+function rtKeep(){if(!rtEdit)return;const nm=$("#rtn");if(nm)rtEdit.n=nm.value.trim()||rtEdit.n;
+  document.querySelectorAll(".rts").forEach(row=>{const st=rtEdit.steps[+row.dataset.si];row.querySelectorAll("[data-sf]").forEach(f=>{const k=f.dataset.sf;st[k]=/^(sec|reps|sets|rest)$/.test(k)?Math.max(0,parseInt(f.value)||0):f.value;});});}
+document.addEventListener("change",e=>{if(e.target.closest("[data-sf='t']")){rtKeep();render();}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ra]");if(!b)return;const a=b.dataset.ra,i=+b.dataset.i;
+  if(a==="go")rnGo(i);
+  else if(a==="edit"){rtEdit=JSON.parse(JSON.stringify(rtList()[i]));rtEdit._i=i;render();}
+  else if(a==="new"){rtEdit={id:"rt_"+Date.now().toString(36),n:"新方案",steps:[{n:"",t:"rep",reps:10,sets:1,rest:0}],_i:-1};render();}
+  else if(a==="sadd"){rtKeep();rtEdit.steps.push({n:"",t:"rep",reps:10,sets:1,rest:0});render();}
+  else if(a==="sdel"){rtKeep();rtEdit.steps.splice(i,1);render();}
+  else if(a==="cancel"){rtEdit=null;render();}
+  else if(a==="save"){rtKeep();const L=rtList(),k=rtEdit._i;delete rtEdit._i;rtEdit.steps=rtEdit.steps.filter(s=>(s.n||"").trim());if(k>=0)L[k]=rtEdit;else L.push(rtEdit);rtSave(L);rtEdit=null;render();}
+  else if(a==="rdel"){if(!confirm("刪除「"+rtEdit.n+"」？"))return;const L=rtList();if(rtEdit._i>=0)L.splice(rtEdit._i,1);rtSave(L);rtEdit=null;render();}
+  else if(a==="tap"){if(RN.phase==="done"){const k=rtList().findIndex(x=>x.id===RN.r.id);rnGo(k<0?0:k);return;}
+    const st=RN.r.steps[RN.si];if(RN.phase==="work"&&st.t==="rep"){beep(880,.12);rnSetDone();render();}
+    else{if(RN.running){RN.running=false;RN.left=Math.max(0,(RN.end-Date.now())/1000);}else{RN.running=true;RN.end=Date.now()+RN.left*1000;unlockAudio();}rnPaint();}}
+  else if(a==="skip"){rnNext();}
+  else if(a==="stop"){rnStop();}
+});
 
 /* ---------- 3D wooden mannequin ---------- */
 /* Angles in degrees. Figure faces +Z. X = bend forward(+)/back(-) for spine;
@@ -1360,6 +1455,7 @@ document.addEventListener("click",e=>{
   else if(a==="body-del"){bodyConfirm=b.closest("[data-id]").dataset.id;render();}
   else if(a==="body-del-no"){bodyConfirm=null;render();}
   else if(a==="body-del-yes"){write(bodyConfirm,null);bodyConfirm=null;render();}
+  else if(a==="t-mode"&&b.dataset.m==="plan"){if(T.running)pause();if(T.mode==="rep")rReset();T.mode="plan";render();}
   else if(a==="t-mode"&&b.dataset.m==="rep"){if(T.running)pause();T.mode="rep";T.fromSet=false;render();paintR();}
   else if(a==="t-mode"){if(T.mode==="rep")rReset();T.mode=b.dataset.m;T.fromSet=false;if(T.mode==="interval"){T.total=T.left=T.work;}else{T.total=T.left=T.total||90;}resetT();render();}
   else if(a==="t-preset"){T.fromSet=false;clearTimeout(T.tick);T.running=false;T.total=T.left=+b.dataset.s;render();}
@@ -1434,4 +1530,5 @@ render();connect();
 
 <a class="to-origina" href="https://fuwei0618-cmd.github.io/Entry/map/" aria-label="回到 Origina 地圖">← Origina</a><script>if(window.top!==window.self){var _o=document.querySelector(".to-origina");_o&&_o.remove();}</script>
 <style>.to-origina{position:relative;display:inline-block;margin:calc(10px + env(safe-area-inset-top,0px)) 0 6px 12px;z-index:9;font:600 12px/1 "Noto Sans TC",system-ui,sans-serif;letter-spacing:.04em;text-decoration:none;color:#232321;background:rgba(250,249,246,.9);box-shadow:0 0 0 1px rgba(60,58,52,.12),0 6px 14px -8px rgba(40,36,30,.5);border-radius:999px;padding:8px 12px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}</style><script>(function(){var a=document.querySelector(".to-origina");if(a&&document.body.firstChild!==a)document.body.insertBefore(a,document.body.firstChild);})();</script>
+<script src="https://fuwei0618-cmd.github.io/Entry/sync/origina-rec.js" data-app="gym" data-hall="v" data-pos="bl" data-offset="96"></script>
 </body></html>
