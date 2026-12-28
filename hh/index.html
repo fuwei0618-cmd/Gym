@@ -34,6 +34,21 @@
 .m-chk li{counter-increment:c;display:flex;gap:8px;align-items:center;font-size:14px}
 .m-chk li::before{content:counter(c);width:22px;height:22px;border-radius:50%;border:1.5px solid var(--moss);color:var(--moss-deep);font-size:12px;display:grid;place-items:center;flex:none}
 @media (max-width:420px){.m-5{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.m-5 small{display:none}}
+
+.conf-core{font-size:26px;line-height:1.35;margin:2px 0;color:var(--moss-deep)}
+.conf-flow{display:flex;align-items:stretch;gap:6px}
+.conf-flow div{flex:1;background:var(--card);border-radius:12px;padding:8px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.conf-flow div.me{background:var(--moss-deep);color:#fff}.conf-flow div.me small{color:#e8eee4}
+.conf-flow b{font-size:15px}.conf-flow small{font-size:11px;color:var(--ink-3)}
+.conf-flow i{font-style:normal;align-self:center;color:var(--ink-3)}
+.conf-key{margin:0;font-size:17px;font-weight:700;line-height:1.6}
+.conf-more summary{cursor:pointer;font-size:13px;color:var(--ink-3);padding:4px 0}
+.conf-more .conf-a{margin-top:6px}
+.conf-more .conf-end{margin:10px 0 0;font-size:15px;font-weight:700;color:var(--moss-deep);line-height:1.7}
+.m-quote{margin:0;background:var(--moss-tint);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.6}
+.m-quote b{display:block;font-size:12px;color:var(--moss-deep);letter-spacing:.1em}
+.m-5 div.key{background:var(--moss-deep);color:#fff}
+@media (max-width:420px){.m-5 div.key small{display:block;font-size:10px}}.m-5 div.key b,.m-5 div.key em,.m-5 div.key .num{color:#fff}
 </style><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=1"><link rel="icon" href="../icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="HH"><meta name="theme-color" content="#d9d7d1"><script src="https://fuwei0618-cmd.github.io/Entry/sync/origina-sync.js" data-app="hh" data-keys="origina.hh.v1" data-pos="br"></script>
 </head><body>
 <title>Origina HH</title>
@@ -572,10 +587,14 @@ const FINDS=[["羨慕","別人的優秀是我的學習線索，不是否定自�
 function vConf(){return `
   <section class="panel conf stack">
     <div class="eyebrow">真正的自信</div>
-    <h2>自在地成為自己</h2>
-    <ul class="conf-p">${CONF.people.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
-    <div class="conf-a">${CONF.abil.map(([h,t],i)=>`<div><span class="num">${i+1}</span><b>${esc(h)}</b><small>${esc(t)}</small></div>`).join("")}</div>
-    <div class="conf-end">${CONF.end.map((t,i)=>`<p class="${i>=3?"hi":""}">${esc(t)}</p>`).join("")}</div>
+    <h2 class="conf-core">自在地成為自己<br>展現自由靈活的自己</h2>
+    <div class="conf-flow"><div><b>輸入</b><small>看老師、聽歌手</small></div><i>→</i><div><b>消化</b><small>口訣、自己回想</small></div><i>→</i><div class="me"><b>輸出</b><small>我自己的版本</small></div></div>
+    <p class="conf-key">刻意讓老師消失。<br>那一刻跳出來的，就是我自己的版本。</p>
+    <p class="note" style="margin:0">就像聽歌手唱歌，我腦中可以唱出一個自己的版本。</p>
+    <details class="conf-more"><summary>我想建立的三種能力</summary>
+      <div class="conf-a">${CONF.abil.map(([h,t],i)=>`<div><span class="num">${i+1}</span><b>${esc(h)}</b><small>${esc(t)}</small></div>`).join("")}</div>
+      <p class="conf-end hi">我不必等到足夠優秀，才允許自己發光。<br>我可以一邊成長，一邊綻放。</p>
+    </details>
   </section>
   <section class="panel stack">
     <div class="eyebrow">我的發現</div>
@@ -583,7 +602,7 @@ function vConf(){return `
     <div class="finds">${FINDS.map(([k,a,b])=>`<div><span>${esc(k)}</span><p>${esc(a)}${b?`<b>→ ${esc(b)}</b>`:""}</p></div>`).join("")}</div>
   </section>`}
 function vMethod(){
- const st5=[["看","視覺","看兩次：先看路線，再看腳和手"],["說","口訣","把動作變成關鍵字：前、交、側、轉"],["做","身體","不放音樂，慢慢做出路徑"],["停","提取","老師停了，自己想起下一個"],["合","音樂","先慢速，再原速；穩定優先於追拍"]];
+ const st5=[["看","視覺","看兩次：先看路線，再看腳和手"],["說","口訣","把動作變成關鍵字：前、交、側、轉"],["做","身體","不放音樂，慢慢做出路徑"],["停","提取","刻意讓老師消失"],["合","音樂","先慢速，再原速；穩定優先於追拍"]];
  const cls=[["教新動作","先觀察，不急著追"],["重複示範","抓出口訣"],["接下一段","記住新段落的第一個動作"],["連續跳整段","先顧好順序"],["老師休息","自己回想一次"]];
  const t15=[[3,"回想","不看影片"],[3,"口訣","拆成關鍵字"],[5,"自主練習","忘了才查影片"],[4,"配音樂","找不順的銜接"]];
  const chk=["不看老師，說得出動作順序","不看影片，能慢速跳一遍","忘記時，能自己找回下一個動作","能從任何一段開始跳","能配音樂跳完整段"];
@@ -593,10 +612,10 @@ function vMethod(){
     <h1>自然記舞法</h1>
     <div class="m-shift"><div class="old"><span>老師示範</span><i>→</i><span>我跟著做</span><i>→</i><span>老師停</span><i>→</i><span class="bad">腦袋空白</span></div>
      <div class="new"><span>觀察</span><i>→</i><span>口訣</span><i>→</i><span>自己回想</span><i>→</i><span class="good">獨立完成</span></div></div>
-    <p class="note" style="margin:0">從「看著別人做」變成「自己想起來」。</p>
+    <p class="m-quote"><b>主動提取</b>不要只反覆看答案，要練習自己把答案想出來。</p>
   </section>
   <section class="panel stack"><div class="eyebrow">每學一段</div><h2>五個步驟</h2>
-    <div class="m-5">${st5.map(([a,b,c],i)=>`<div><span class="num">${i+1}</span><b>${a}</b><em>${b}</em><small>${c}</small></div>`).join("")}</div>
+    <div class="m-5">${st5.map(([a,b,c],i)=>`<div class="${i===3?"key":""}"><span class="num">${i+1}</span><b>${a}</b><em>${b}</em><small>${c}</small></div>`).join("")}</div>
     <p class="note" style="margin:0">忘記時不要從頭重來，找出忘記的是哪一步，只練那裡。</p></section>
   <section class="panel stack"><div class="eyebrow">課堂上</div><h2>老師教太快時</h2>
     <table class="m-tb">${cls.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</table>
