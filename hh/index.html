@@ -1,4 +1,39 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.fab{position:fixed;right:12px;bottom:calc(132px + env(safe-area-inset-bottom,0px));z-index:30;width:54px;height:54px;border-radius:50%;border:0;background:var(--ink);color:#faf9f6;font-size:30px;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.2);cursor:pointer}body.focus .fab{display:none}
+
+.conf{background:linear-gradient(180deg,var(--moss-tint),var(--card))}
+.conf-p{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.conf-p li{padding:8px 12px;background:var(--card);border-radius:12px;font-size:15px}
+.conf-p li::before{content:"我是一個";color:var(--ink-3);font-size:12px;margin-right:6px}
+.conf-a{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.conf-a div{background:var(--card);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.conf-a .num{color:var(--moss-deep);font-size:12px}.conf-a b{font-size:16px}.conf-a small{color:var(--ink-3);font-size:12px;line-height:1.5}
+.conf-end p{margin:4px 0;font-size:14px;line-height:1.7;color:var(--ink-2,#555)}
+.conf-end p.hi{font-size:17px;font-weight:700;color:var(--moss-deep)}
+.finds{display:flex;flex-direction:column;gap:6px}
+.finds div{display:grid;grid-template-columns:56px 1fr;gap:8px;align-items:start}
+.finds span{font-size:12px;color:var(--moss-deep);background:var(--moss-tint);border-radius:99px;padding:3px 0;text-align:center}
+.finds p{margin:0;font-size:14px;line-height:1.6}.finds b{display:block;font-weight:600;color:var(--moss-deep)}
+.m-shift{display:flex;flex-direction:column;gap:6px}
+.m-shift>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:13px}
+.m-shift span{padding:4px 9px;border-radius:99px;background:#f0efea}.m-shift .old span{color:var(--ink-3)}
+.m-shift i{font-style:normal;color:var(--ink-3)}
+.m-shift .bad{background:#f4e1dc;color:#9a4a3a!important}.m-shift .good{background:var(--moss-tint);color:var(--moss-deep);font-weight:600}
+.m-5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.m-5 div{background:#f3f2ed;border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px}
+.m-5 .num{font-size:11px;color:var(--ink-3)}.m-5 b{font-size:22px;color:var(--moss-deep)}.m-5 em{font-style:normal;font-size:11px;color:var(--ink-3)}.m-5 small{font-size:11px;line-height:1.4;margin-top:3px}
+.m-tb{width:100%;border-collapse:collapse;font-size:14px}.m-tb td{padding:6px 4px;border-bottom:1px solid #e7e5de}.m-tb td:first-child{color:var(--ink-3);width:40%}
+.m-link{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}.m-link span{background:var(--moss-tint);color:var(--moss-deep);padding:4px 10px;border-radius:99px}.m-link i{font-style:normal}
+.m-bar{display:flex;gap:4px}
+.m-bar div{background:var(--moss-tint);border-radius:10px;padding:8px;display:flex;flex-direction:column;min-width:0}
+.m-bar div:nth-child(3){background:var(--moss);color:#fff}.m-bar div:nth-child(3) small{color:#eef}
+.m-bar b{font-size:14px}.m-bar small{font-size:11px;color:var(--ink-3);line-height:1.4}
+.m-rev{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;position:relative}
+.m-rev div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
+.m-rev i{width:12px;height:12px;border-radius:50%;background:var(--moss-deep)}.m-rev span{font-size:13px;font-weight:600}.m-rev small{font-size:11px;color:var(--ink-3)}
+.m-chk{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:6px;counter-reset:c}
+.m-chk li{counter-increment:c;display:flex;gap:8px;align-items:center;font-size:14px}
+.m-chk li::before{content:counter(c);width:22px;height:22px;border-radius:50%;border:1.5px solid var(--moss);color:var(--moss-deep);font-size:12px;display:grid;place-items:center;flex:none}
+@media (max-width:420px){.m-5{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.m-5 small{display:none}}
 </style><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=1"><link rel="icon" href="../icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="HH"><meta name="theme-color" content="#d9d7d1"><script src="https://fuwei0618-cmd.github.io/Entry/sync/origina-sync.js" data-app="hh" data-keys="origina.hh.v1" data-pos="br"></script>
 </head><body>
 <title>Origina HH</title>
@@ -473,12 +508,13 @@ function vVision(){
   const classes=songs().reduce((n,s)=>n+((s.lessons||[]).length),0);
   const secsAll=[...docs.values()].filter(x=>x&&x.type==="sec"&&!x.archived);const green=secsAll.filter(x=>x.status==="g").length;
   return `
-  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 10px;font-size:13px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg,#ECEBE6);padding:8px 2px"><a href="https://fuwei0618-cmd.github.io/Entry/bedside/#all" target="_top" style="color:inherit;text-decoration:underline;text-underline-offset:3px">← 信念彙集</a><span style="color:#B08D57;font-weight:600;letter-spacing:.06em">一句話 → 使命 → 身份 → 行為 → 卡住時</span></div>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 10px;font-size:13px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg,#ECEBE6);padding:8px 2px"><a href="https://fuwei0618-cmd.github.io/Entry/bedside/#all" target="_top" style="color:inherit;text-decoration:underline;text-underline-offset:3px">← 信念彙集</a><span style="color:#B08D57;font-weight:600;letter-spacing:.06em">真正的自信 → 一句話 → 使命 → 身份 → 行為 → 卡住時</span></div>
   <section class="panel visionHero stack">
     <div class="eyebrow">MY HH VISION</div>
     <p class="vnote">${esc(v.note).replace(/\n/g,"<br>")}</p>
     <div class="vstats"><div><b class="num">${classes}</b><span>堂課</span></div><div><b class="num">${green}</b><span>段會了</span></div><div><b class="num">${v.wins.length}</b><span>個小勝利</span></div></div>
   </section>
+  ${vConf()}
   <section class="panel stack">
     <div class="eyebrow">一句話</div>
     <h2>出發前讀這段</h2>
@@ -523,6 +559,57 @@ function vVision(){
     </details>
   </section>`;
 }
+
+/* ===== 真正的自信・我的發現・自然記舞法（固定內容） ===== */
+const CONF={people:["可以欣賞別人的優秀，也能肯定自己的價值","可以展現魅力，不必擔心自己太刻意","可以享受被注視，不必急著躲開別人的目光","可以接受別人的稱讚，不必急著謙虛或否認","可以持續突破自己，同時接納還在學習的自己"],
+ abil:[["欣賞自己","不只看見別人比我好，也看見自己的進步與優點"],["自在展現自己","不因為怕別人的目光，就壓抑自己的魅力和表現欲"],["持續突破自己","不急著跟別人比，靠練習和累積拓展可能性"]],
+ end:["不再因為別人的優秀而否定自己，也不再因為別人的目光而限制自己。","我想享受音樂，享受身體，享受自己的魅力。","我想被看見，也能坦然接受別人的欣賞。","我不必等到足夠優秀，才允許自己發光。","我可以一邊成長，一邊綻放。"]};
+const FINDS=[["羨慕","別人的優秀是我的學習線索，不是否定自己的證據。","她哪裡做得好？我可以學什麼？"],
+ ["渴望","我想有魅力、有自信，自在展現身體；也想突破限制，知道自己可以做到更多。",""],
+ ["害怕","我不是不想被看見，只是還不習慣坦然接受自己被看見。","我允許別人有魅力，也允許自己有魅力。"],
+ ["被稱讚","很開心，但會不好意思。","先說一聲謝謝，不急著否認。"],
+ ["跟不上","不是記憶力不好，是還在練「不看老師也想得起來」。","這八拍我還沒消化完。沒關係，我知道怎麼把它學會。"]];
+function vConf(){return `
+  <section class="panel conf stack">
+    <div class="eyebrow">真正的自信</div>
+    <h2>自在地成為自己</h2>
+    <ul class="conf-p">${CONF.people.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
+    <div class="conf-a">${CONF.abil.map(([h,t],i)=>`<div><span class="num">${i+1}</span><b>${esc(h)}</b><small>${esc(t)}</small></div>`).join("")}</div>
+    <div class="conf-end">${CONF.end.map((t,i)=>`<p class="${i>=3?"hi":""}">${esc(t)}</p>`).join("")}</div>
+  </section>
+  <section class="panel stack">
+    <div class="eyebrow">我的發現</div>
+    <h2>卡住的時候想起這些</h2>
+    <div class="finds">${FINDS.map(([k,a,b])=>`<div><span>${esc(k)}</span><p>${esc(a)}${b?`<b>→ ${esc(b)}</b>`:""}</p></div>`).join("")}</div>
+  </section>`}
+function vMethod(){
+ const st5=[["看","視覺","看兩次：先看路線，再看腳和手"],["說","口訣","把動作變成關鍵字：前、交、側、轉"],["做","身體","不放音樂，慢慢做出路徑"],["停","提取","老師停了，自己想起下一個"],["合","音樂","先慢速，再原速；穩定優先於追拍"]];
+ const cls=[["教新動作","先觀察，不急著追"],["重複示範","抓出口訣"],["接下一段","記住新段落的第一個動作"],["連續跳整段","先顧好順序"],["老師休息","自己回想一次"]];
+ const t15=[[3,"回想","不看影片"],[3,"口訣","拆成關鍵字"],[5,"自主練習","忘了才查影片"],[4,"配音樂","找不順的銜接"]];
+ const chk=["不看老師，說得出動作順序","不看影片，能慢速跳一遍","忘記時，能自己找回下一個動作","能從任何一段開始跳","能配音樂跳完整段"];
+ return `
+  <section class="panel stack">
+    <div class="eyebrow">練習方法</div>
+    <h1>自然記舞法</h1>
+    <div class="m-shift"><div class="old"><span>老師示範</span><i>→</i><span>我跟著做</span><i>→</i><span>老師停</span><i>→</i><span class="bad">腦袋空白</span></div>
+     <div class="new"><span>觀察</span><i>→</i><span>口訣</span><i>→</i><span>自己回想</span><i>→</i><span class="good">獨立完成</span></div></div>
+    <p class="note" style="margin:0">從「看著別人做」變成「自己想起來」。</p>
+  </section>
+  <section class="panel stack"><div class="eyebrow">每學一段</div><h2>五個步驟</h2>
+    <div class="m-5">${st5.map(([a,b,c],i)=>`<div><span class="num">${i+1}</span><b>${a}</b><em>${b}</em><small>${c}</small></div>`).join("")}</div>
+    <p class="note" style="margin:0">忘記時不要從頭重來，找出忘記的是哪一步，只練那裡。</p></section>
+  <section class="panel stack"><div class="eyebrow">課堂上</div><h2>老師教太快時</h2>
+    <table class="m-tb">${cls.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</table>
+    <div class="m-link"><span>A 段最後：左腳交叉</span><i>→</i><span>B 段開始：右腳後退</span></div>
+    <p class="note" style="margin:0">記住每段的第一個和最後一個動作，銜接最容易斷。</p></section>
+  <section class="panel stack"><div class="eyebrow">下課後</div><h2>15 分鐘</h2>
+    <div class="m-bar">${t15.map(([m,a,b])=>`<div style="flex:${m}"><b>${a}</b><small>${m} 分・${b}</small></div>`).join("")}</div>
+    <div class="m-rev">${["當天","隔天","第 3 天","第 7 天"].map((d,i)=>`<div><i></i><span>${d}</span><small>${["下課後練","不看影片先回想","重新練一次","完整測一次"][i]}</small></div>`).join("")}</div>
+    <p class="note" style="margin:0">每首歌的段落卡就是你的記憶庫：口訣是自己的索引，影片只是提示。</p></section>
+  <section class="panel stack"><div class="eyebrow">學會了嗎</div><h2>自主記舞檢核</h2>
+    <ol class="m-chk">${chk.map(t=>`<li>${t}</li>`).join("")}</ol>
+    <p class="note" style="margin:0">這是練習的檢核，不是能力評分，每一項都可以慢慢來。</p></section>`}
+
 function vHome(){
   const ss=songs();
   return `
@@ -532,6 +619,7 @@ function vHome(){
     <p class="sub" style="margin:4px 0 0">一首歌一本。上課錄影、切段、寫口訣，練習只練不熟的段落。</p>${ties}
   </section>
   <button class="panel visionEntry" data-act="vision"><span class="eyebrow">我的 HH 願景</span><b>${esc(visionData().note.split("\n")[0]||"打開我的 HH 願景")}</b><span class="note">出發前先來這裡看一下 →</span></button>
+  <button class="panel visionEntry" data-act="method"><span class="eyebrow">練習方法</span><b>自然記舞法</b><span class="note">看、說、做、停、合 →</span></button>
   <section class="panel stack">
     <h2>我的歌</h2>
     ${ss.length?`<div>${ss.map(s=>{const sc=secsOf(s.id,"*"),g=sc.filter(x=>x.status==="g").length,y=sc.filter(x=>x.status==="y").length,r=sc.length-g-y;const L=(s.lessons||[]).length;
@@ -802,7 +890,7 @@ let pending=false;
 function render(){
   pending=false;
   const keepV=V;const ph=keepV&&keepV.parentNode;
-  main.innerHTML=st.view==="song"?vSong():st.view==="vision"?vVision():vHome();$("#backBtn").hidden=st.view==="home";{const fb=$("#fab"),fa=st.view==="song"?"addles":st.view==="home"?"fab-song":"";fb.hidden=!fa;fb.dataset.act=fa;}
+  main.innerHTML=st.view==="song"?vSong():st.view==="vision"?vVision():st.view==="method"?vMethod():vHome();$("#backBtn").hidden=st.view==="home";{const fb=$("#fab"),fa=st.view==="song"?"addles":st.view==="home"?"fab-song":"";fb.hidden=!fa;fb.dataset.act=fa;}
   const slot=$("#vid");
   if(slot){ // re-use the same <video> element so playback continues across renders
     if(keepV){keepV.className=slot.className;keepV.hidden=slot.hidden;slot.replaceWith(keepV);V=keepV;}
@@ -870,6 +958,7 @@ document.addEventListener("click",async e=>{
   else if(a==="abdel"){const id=b.dataset.id;patchLesson(L=>{L.loops=(L.loops||[]).filter(l=>l.id!==id);});render();}
   else if(a==="aball"){const s2=getSong(st.song);const loops=((curLesson()||{}).loops||[]).slice().sort((p,q)=>p.a-q.a);if(!loops.length||!V||!V.src)return;const reps=Math.max(1,s2.reps||3);
     st.queue=loops.map((x,i)=>({a:x.a,b:x.b,reps,label:x.name||("循環 "+(i+1))}));st.qi=0;st.qrep=0;st.loop=false;st.A=loops[0].a;st.B=loops[0].b;seekG(loops[0].a);render();goPlay();}
+  else if(a==="method"){st.view="method";render();window.scrollTo(0,0);}
   else if(a==="vision"){st.view="vision";render();window.scrollTo(0,0);loadVisionImgs();}
   else if(a==="vbadd"){const v=visionData();v.become.push("");saveVision(v);render();}
   else if(a==="rfadd"){const v=visionData();v.reframes.push({q:"",a:""});saveVision(v);render();}
