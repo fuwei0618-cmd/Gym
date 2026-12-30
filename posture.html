@@ -1507,7 +1507,7 @@ const CARDS={
  "臀橋":{cue:["腳跟踩牆，和髖同寬","吐氣捲尾骨，推到肩膀到膝蓋一直線","出力在屁股，腰不凹"],img:"img/bridge.webp"},
  "鑽石舉腿":{cue:["腳掌相對，膝蓋往外打開成菱形","下背貼地，吐氣抬腿、慢慢放","腰一離地，就停在高一點的地方"],img:"img/diamond.webp"},
  "反向捲腹":{cue:["雙腳點地，膝蓋彎曲抬到桌面式","吐氣把骨盆捲離地面，膝蓋帶向胸口","慢慢放下，不要甩"],img:"img/revcrunch.webp"},
- "仰臥舉腿":{cue:["雙腿伸直，膝蓋留一點鬆","吐氣時慢慢放下，下背貼地","腰一拱起來，就彎膝或縮小範圍"]}};
+ "仰臥舉腿":{cue:["雙腿伸直，膝蓋留一點鬆","吐氣時慢慢放下，下背貼地","腰一拱起來，就彎膝或縮小範圍"],img:"img/legraise.webp"}};
 const cdBase=n=>String(n||"").split("・")[0].trim();
 function fpCard(st){if(!st)return null;const c=CARDS[cdBase(st.n)];return c?{...c,n:cdBase(st.n)}:null}
 function cdHtml(c,big,lab){return `<div class="fcard ${big?"big":"small"}">
