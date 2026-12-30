@@ -1095,6 +1095,37 @@ button.mh{font-family:var(--display);font-size:.95rem;color:var(--c);cursor:poin
  .fplay.ftimer.fcard-on .fname h2{font-size:1.2rem}
  .fcard.small{padding-right:64px}.fcard.small .fc-fig{width:72px;height:56px}.fcard.small ol li:nth-child(n+2){display:none}
 }
+
+/* 健身影片式版面 */
+.fplay.fvid{display:flex!important;flex-direction:column;gap:10px;text-align:left}
+.fvid .fstrip{display:flex;gap:8px;overflow-x:auto;flex:none;padding:3px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.fvid .fstrip::-webkit-scrollbar{display:none}
+.fchip{flex:none;width:122px;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.fchip-img{height:54px;border-radius:9px;background:#f6f3ee;border:1.5px dashed #ddd6ca;margin-bottom:2px}
+.fchip b{font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fchip small{font-size:.7rem;color:var(--mute);white-space:nowrap}
+.fchip.on{border-color:var(--chain);box-shadow:0 0 0 2px var(--chain)}
+.fchip.done{opacity:.45}
+.fstage{position:relative;flex:1 1 0;min-height:0;background:#fff;border-radius:22px;border:1px solid var(--line);overflow:hidden}
+.fst-img{position:absolute;inset:14px;border:2px dashed #e2dcd1;border-radius:16px;background:#faf8f4;display:grid;place-items:center;color:#b5ad9f;font-size:.9rem}
+.fst-top{position:absolute;left:28px;top:24px;right:28px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.fst-top h2{margin:0;font-family:var(--display);font-size:clamp(1.5rem,4vh,2.4rem);line-height:1.15}
+.fst-top small{color:var(--mute);font-size:.9rem}
+.fst-cue{position:absolute;left:28px;bottom:24px;margin:0;padding:10px 14px 10px 32px;background:rgba(255,255,255,.85);border-radius:14px;font-size:.95rem;line-height:1.55;max-width:min(calc(100% - 240px),460px)}
+.fst-clk{position:absolute;right:24px;bottom:20px;display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(255,255,255,.7);border-radius:24px;padding:8px 10px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.fplay.fvid .fst-clk .fclk{width:136px!important;max-width:none;align-self:center}
+.fplay.fvid .fst-clk .fclk b{font-size:2.6rem!important}
+.fplay.fvid .fst-clk .fclk small{font-size:.65rem}
+.fplay.fvid .fst-clk .fnext{font-size:.72rem}
+.fplay.fvid .fbtns{flex:none;max-width:900px;align-self:center;width:100%}
+@media (max-width:560px){
+ .fchip{width:96px}.fchip-img{height:40px}
+ .fst-top{left:20px;top:18px}.fst-top h2{font-size:1.35rem}
+ .fst-top{right:150px}
+ .fst-cue{left:14px;right:14px;bottom:14px;font-size:.82rem;padding:8px 10px 8px 26px;max-width:none}
+ .fst-clk{right:14px;top:14px;bottom:auto;padding:6px 8px}
+ .fplay.fvid .fst-clk .fclk{width:118px!important}.fplay.fvid .fst-clk .fclk b{font-size:2.2rem!important}
+}
 /* ===== 一頁看完：iPad 橫放不用捲 ===== */
 @media (min-width:900px) and (orientation:landscape){
  .wrap{padding-block:6px}
@@ -1476,7 +1507,25 @@ function fpCard(st){if(!st)return null;const c=CARDS[cdBase(st.n)];return c?{...
 function cdHtml(c,big,lab){return `<div class="fcard ${big?"big":"small"}">
   <div class="fc-fig"><span>圖片位置</span></div><div class="fc-tx">${lab?`<span class="fc-lab">${lab}</span>`:""}<b>${fwEsc(c.n)}</b><ol>${c.cue.map(t=>`<li>${fwEsc(t)}</li>`).join("")}</ol></div>
   <button type="button" class="fc-sz" data-fp="csize" aria-label="${big?"縮小圖卡":"放大圖卡"}">${big?"縮小":"放大"}</button></div>`}
+
+/* ===== 健身影片式版面：上方動作序列、中央主視覺、計數縮小放角落 ===== */
+function fpGroups(){if(FP.G)return FP.G;const G=[];FP.steps.forEach((t,i)=>{if(t.k==="_r"){if(G.length)G[G.length-1].last=i;return}const b=cdBase(t.n),g=G[G.length-1];
+  if(g&&g.base===b&&g.last===i-1){g.last=i;g.n++}else G.push({base:b,first:i,last:i,n:1,t})});
+ G.forEach(g=>{const t=g.t;g.label=(t.cnt?t.cnt+" 下":fwFmt(t.sec))+(g.n>1?" × "+g.n:"")});return FP.G=G}
+function fpDrawVid(G,st,s,nx){const sc=$("#scrim");const isRest=st.k==="_r",cur=G.findIndex(g=>FP.i>=g.first&&FP.i<=g.last),g=G[Math.max(0,cur)],c=CARDS[g.base];
+ const set=st.n.split("・").slice(1).join("・");
+ sc.innerHTML=`<div class="fplay fvid" role="dialog" aria-modal="true"><div class="ftop"><span>${fwEsc(FP.title)}</span><div class="fbar"><i style="width:${FP.i/FP.steps.length*100}%"></i></div><span>${FP.i+1}／${FP.steps.length}</span><button class="px" data-fp="close" aria-label="關閉">×</button></div>
+  <div class="fstrip" id="fstrip">${G.map((x,j)=>`<button type="button" class="fchip ${j===cur?"on":""} ${j<cur?"done":""}" data-fp="jump|${x.first}"><span class="fchip-img"></span><b>${fwEsc(x.base)}</b><small>${x.label}</small></button>`).join("")}</div>
+  <div class="fstage"><div class="fst-img"><span>圖片位置</span></div>
+   <div class="fst-top"><span class="fph" id="fpph"></span><h2>${isRest?"休息":fwEsc(g.base)}</h2>${isRest?`<small>接著：${fwEsc(nx?fpS(nx).n:"")}</small>`:set?`<small>${fwEsc(set)}</small>`:""}</div>
+   ${c?`<ol class="fst-cue">${c.cue.map(t=>`<li>${fwEsc(t)}</li>`).join("")}</ol>`:""}
+   <div class="fst-clk"><div class="fclk"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="bg"/><circle cx="60" cy="60" r="54" id="fpring" class="fg ${FP.ph==="hold"?"hold":""}"/></svg><b id="fpc"></b><small>${FP.ph==="hold"?(st.cnt?`／${st.cnt} 下`:"還剩"):"準備"}</small></div>${st.cnt?`<div class="fnext" id="fppace"></div>`:""}</div></div>
+  <div class="fbtns"><button data-fp="prev">上一個</button><button class="fmain" data-fp="run">${FP.run?"暫停":"繼續"}</button><button data-fp="next">${nx?"下一個":"完成"}</button>${st.cnt?`<button data-fp="fast">快一點</button><button data-fp="say">再念一次</button><button data-fp="slow">慢一點</button>`:`<button data-fp="minus">－15 秒</button><button data-fp="say">再念一次</button><button data-fp="plus">＋15 秒</button>`}</div></div>`;
+ sc.onclick=fpClick;fpPaint();
+ const sp=$("#fstrip"),on=sp&&sp.querySelector(".on");if(on)sp.scrollLeft=on.offsetLeft-sp.clientWidth/2+on.clientWidth/2}
+
 function fpDraw(){const sc=$("#scrim");sc.hidden=false;const st=FP.steps[FP.i],s=fpS(st),nx=FP.steps[FP.i+1];
+ if(s.timer){const G=fpGroups();if(G.length>1)return fpDrawVid(G,st,s,nx)}
  const isRest=st.k==="_r",cd=fpCard(isRest?nx:st),big=fwState().cardBig!==false;
  sc.innerHTML=`<div class="fplay ${s.timer?"ftimer":""} ${cd?"fcard-on "+(big?"cbig":"csmall"):""}" role="dialog" aria-modal="true"><div class="ftop"><span>${FP.title}</span><div class="fbar"><i style="width:${FP.i/FP.steps.length*100}%"></i></div><span>${FP.i+1}／${FP.steps.length}</span><button class="px" data-fp="close" aria-label="關閉">×</button></div>
   ${s.timer?"":`<div class="fimg">${s.img&&s.img[0]?`<img src="${s.img[0]}" alt="">`:`<span>${STRF[s.fam].n}</span>`}</div>`}
@@ -1488,6 +1537,7 @@ function fpDraw(){const sc=$("#scrim");sc.hidden=false;const st=FP.steps[FP.i],s
    <div class="fbtns"><button data-fp="prev">上一個</button><button class="fmain" data-fp="run">${FP.run?"暫停":"繼續"}</button><button data-fp="next">${nx?"下一個":"完成"}</button>${st.cnt?`<button data-fp="fast">快一點</button><button data-fp="say">再念一次</button><button data-fp="slow">慢一點</button>`:`<button data-fp="minus">－15 秒</button><button data-fp="say">再念一次</button><button data-fp="plus">＋15 秒</button>`}</div></div></div>`;
  sc.onclick=fpClick;fpPaint()}
 function fpClick(ev){const b=ev.target.closest("[data-fp]");if(!b)return;const a=b.dataset.fp;fpUnlock();
+ if(a.startsWith("jump|")){try{speechSynthesis.cancel()}catch(e){}FP.i=+a.split("|")[1];FP.run=true;fpEnter();return}
  if(a==="csize"){const f=fwState();f.cardBig=f.cardBig===false;persist();fpDraw();return}
  if(a==="close"){clearTimeout(FP&&FP.t);try{speechSynthesis.cancel()}catch(e){}fpLock(false);FP=null;$("#scrim").hidden=true;fwFull(false);return}
  if(a==="next"){fpNext(1);return}
