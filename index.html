@@ -1439,5 +1439,5 @@ render();connect();
  OriginaRec.dockButton({icon:"timer",label:"計時",first:true,onClick:()=>{const b=document.querySelector('#tabs [data-tab="posture"]');const f0=document.getElementById("pgFrame");if((!f0||f0.hidden)&&b)b.click();let n=0;
   const go=()=>{const f=document.getElementById("pgFrame"),w=f&&f.contentWindow;if(w&&w.tmDraw&&w.document.readyState==="complete"){try{w.fwFull&&w.fwFull(true);w.tmDraw();}catch(e){}}else if(n++<60)setTimeout(go,150);};go();}});})();
 </script>
-<script src="https://fuwei0618-cmd.github.io/Entry/sync/origina-rec.js?v=2" data-app="gym" data-hall="v" data-pos="bl" data-offset="96"></script>
+<script src="https://fuwei0618-cmd.github.io/Entry/sync/origina-rec.js?v=3" data-app="gym" data-hall="v" data-pos="bl" data-offset="96"></script>
 </body></html>
