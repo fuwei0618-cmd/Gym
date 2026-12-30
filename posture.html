@@ -1413,10 +1413,11 @@ const RT_SEED=[
  {id:"rt_neck1",n:"肩頸・躺",pace:2,steps:[{n:"W 上下滑",t:"cnt",cnt:10,sets:2,rest:10},{n:"內外旋招財貓",t:"cnt",cnt:10,sets:2,rest:10},{n:"雙手合十・上吸下吐",t:"cnt",cnt:10,sets:1,rest:0}]},
  {id:"rt_neck2",n:"肩頸・靠牆",pace:2,steps:[{n:"摸耳夾背",t:"cnt",cnt:10,sets:2,rest:10},{n:"肩外旋",t:"cnt",cnt:10,sets:2,rest:10},{n:"雙臂後收",t:"cnt",cnt:10,sets:2,rest:10},{n:"棍子練背",t:"cnt",cnt:10,sets:2,rest:10}]},
  {id:"rt_core",n:"核心",pace:2,steps:[{n:"真空腹・開機",t:"sec",sec:10,sets:10,rest:3},{n:"臀橋",t:"cnt",cnt:15,sets:1,rest:0},{n:"鑽石舉腿",t:"cnt",cnt:10,sets:1,rest:0},{n:"真空腹・補電",t:"sec",sec:10,sets:5,rest:3},{n:"反向捲腹",t:"cnt",cnt:10,sets:1,rest:0},{n:"仰臥舉腿",t:"cnt",cnt:10,sets:1,rest:0}]}];
-const RT_NECK={id:"rt_neck",n:"肩頸",pace:2,steps:[{n:"W 上下滑",t:"cnt",cnt:10,sets:2,rest:10},{n:"內外旋招財貓",t:"cnt",cnt:10,sets:2,rest:10},{n:"摸耳夾背",t:"cnt",cnt:10,sets:2,rest:10},{n:"肩外旋",t:"cnt",cnt:10,sets:2,rest:10},{n:"雙臂後收",t:"cnt",cnt:10,sets:2,rest:10},{n:"棍子練背",t:"cnt",cnt:10,sets:2,rest:10},{n:"雙手合十・上吸下吐",t:"cnt",cnt:10,sets:1,rest:0}]};
+const RT_NECK={id:"rt_neck",n:"肩頸",pace:2,steps:[{n:"W 上下滑",t:"cnt",cnt:10,sets:2,rest:10},{n:"雙手合十・上吸下吐",t:"cnt",cnt:10,sets:1,rest:0},{n:"躺姿招財貓",t:"cnt",cnt:10,sets:2,rest:10},{n:"躺姿平舉轉手",t:"cnt",cnt:10,sets:2,rest:10},{n:"面牆單手畫弧",t:"cnt",cnt:10,sets:1,rest:0,side:true},{n:"面牆游泳手",t:"cnt",cnt:10,sets:1,rest:0,side:true},{n:"摸耳夾背",t:"cnt",cnt:10,sets:2,rest:10},{n:"肩外旋",t:"cnt",cnt:10,sets:2,rest:10},{n:"雙臂後收",t:"cnt",cnt:10,sets:2,rest:10},{n:"坐姿交替轉手",t:"cnt",cnt:10,sets:2,rest:10}]};
 function rtFromFw(id,name){const f=fwState();return {id:"rt_fw_"+id,n:name,pace:2,steps:(f.r[id]||[]).filter(([k])=>STRS[k]).map(([k,sec])=>({n:STRS[k].n,t:"sec",sec,sets:1,rest:0,k,side:fwSides(k)}))}}
 const rtL=()=>{const f=fwState();if(!f.routines)f.routines=JSON.parse(JSON.stringify(RT_SEED));
  if(!f.rtMig1){f.rtMig1=1;const R=f.routines,at=R.findIndex(r=>r.id==="rt_neck1");R.splice(at<0?R.length:at,0,JSON.parse(JSON.stringify(RT_NECK)));R.push(rtFromFw("all","整體伸展"))}
+ if(!f.rtMig2){f.rtMig2=1;const R=f.routines,x=R.find(r=>r.id==="rt_neck"),nw=JSON.parse(JSON.stringify(RT_NECK));if(x)x.steps=nw.steps;else{const at=R.findIndex(r=>r.id==="rt_neck1");R.splice(at<0?R.length:at,0,nw)}}
  return f.routines};
 let rtE=null;
 const rtSum=a=>(a.t==="sec"?fwFmt(a.sec):a.cnt+" 下")+(a.sets>1?" × "+a.sets+" 組":"")+(a.sets>1&&a.rest?"・休息 "+a.rest+" 下":"");
@@ -1516,6 +1517,11 @@ function fpPaint(){const c=document.getElementById("fpc");if(!c||!FP)return;cons
 
 /* ===== 正顎休養期・動作圖卡（跟計時器對應） ===== */
 const CARDS={
+ "躺姿招財貓":{cue:["躺平、雙手握球，手肘抬到肩膀高、彎 90 度","一手往上轉、一手往下轉，再交換","手肘和肩膀不離地、不聳肩"]},
+ "躺姿平舉轉手":{cue:["躺平、雙手握球往兩側平放","整隻手臂往前轉、往後轉","肩膀貼地，從肩關節轉"]},
+ "面牆單手畫弧":{cue:["面對牆站，手掌貼牆、肩膀高","手沿著牆往上畫到頭頂斜上方，再回來","肋骨不翻、腰不往前拱"]},
+ "面牆游泳手":{cue:["面對牆站，手背從後腰出發","往旁邊畫一圈，畫到頭頂貼牆","慢慢原路回來，不聳肩"]},
+ "坐姿交替轉手":{cue:["坐直，雙手握球，手肘抬到肩膀高、彎 90 度","一手往上轉到頭頂、一手往下轉到腰側","經過兩手平舉，換邊"]},
  "真空腹":{cue:["吐氣吐到底，肚臍往脊椎收","肋骨往下收，肩頸放鬆","收住時小口呼吸，不憋氣"],tag:"開機・補電",img:"img/vacuum.webp",ref:["https://xhslink.com/o/6EypRJobL79", "https://xhslink.com/o/8DnK0jIvKY4"]},
  "臀橋":{cue:["腳跟踩牆，和髖同寬","吐氣捲尾骨，推到肩膀到膝蓋一直線","出力在屁股，腰不凹"],img:"img/bridge.webp",ref:["https://xhslink.com/o/8DnK0jIvKY4"]},
  "鑽石舉腿":{cue:["腳掌相對，膝蓋往外打開成菱形","下背貼地，吐氣抬腿、慢慢放","腰一離地，就停在高一點的地方"],img:"img/diamond.webp",ref:["https://xhslink.com/o/5iBCwntwtEp"]},
