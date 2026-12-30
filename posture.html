@@ -1051,6 +1051,35 @@ button.mh{font-family:var(--display);font-size:.95rem;color:var(--c);cursor:poin
 .tmr select.tmr-wide{grid-column:2/5}
 .tmr .tmr-wide+button{grid-column:5}
 @media (max-width:360px){.tmr{grid-template-columns:34px 36px minmax(0,1fr) 36px 82px;gap:4px;padding-left:8px}.tmr-in em{display:none}.tmr select{font-size:.8rem;padding:0 2px}}
+
+/* 動作圖卡 */
+.cdfig{width:100%;height:100%;display:block}
+.cdfig .cdb{fill:none;stroke:#3b3631;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.cdfig .cdh{fill:#3b3631}
+.cdfig .cdarm{fill:none;stroke:#8a8278;stroke-width:6;stroke-linecap:round}
+.cdfig .cdfl{stroke:#d9d3c7;stroke-width:3;stroke-linecap:round}
+.cdfig .cdm{fill:#8fa886;opacity:.55}
+.cdfig .cdm2{fill:none;stroke:#5f7d55;stroke-width:3;stroke-dasharray:4 3}
+.cdfig .cda{fill:none;stroke:#c2553f;stroke-width:3.5;stroke-linecap:round}
+.fcard{position:relative;background:#fff;border-radius:20px;border:1px solid var(--line);display:flex;min-width:0;min-height:0}
+.fcard .fc-sz{position:absolute;top:10px;right:10px;border:0;background:var(--panel);color:var(--mute);border-radius:99px;padding:6px 12px;font:inherit;font-size:.8rem;cursor:pointer}
+.fcard .fc-tx{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fcard .fc-tx b{font-family:var(--display);font-size:1.4rem}
+.fcard .fc-lab{font-size:.75rem;letter-spacing:.15em;color:var(--chain);font-weight:700}
+.fcard ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px;font-size:1rem;line-height:1.5}
+.fcard.big{flex-direction:column;padding:18px 20px;gap:10px}
+.fcard.big .fc-fig{flex:1 1 0;min-height:120px;display:grid;place-items:center}
+.fcard.big .fc-fig svg{max-height:100%}
+.fcard.small{flex-direction:row;align-items:center;gap:12px;padding:8px 70px 8px 10px}
+.fcard.small .fc-fig{width:150px;flex:none;height:88px}
+.fcard.small .fc-tx b{font-size:1.05rem}.fcard.small ol{font-size:.85rem;gap:1px}
+.fplay.ftimer.fcard-on.cbig{grid-template-columns:minmax(0,1.2fr) minmax(320px,1fr)!important;grid-template-rows:auto minmax(0,1fr)}
+.fplay.ftimer.fcard-on.cbig .fclk{width:clamp(180px,34vh,320px)}
+.fplay.ftimer.fcard-on.csmall{grid-template-rows:auto auto minmax(0,1fr)}
+.fplay.ftimer.fcard-on.csmall .fcard{width:min(760px,100%);justify-self:center}
+@media (orientation:portrait){.fplay.ftimer.fcard-on.cbig{grid-template-columns:1fr!important;grid-template-rows:auto minmax(0,1fr) auto}
+ .fplay.ftimer.fcard-on.cbig .fcard.big{max-height:46vh}.fplay.ftimer.fcard-on.cbig .fclk{width:clamp(150px,26vh,260px)}}
+@media (max-width:560px){.fcard.small .fc-fig{width:110px;height:66px}.fcard.small ol{display:none}}
 /* ===== 一頁看完：iPad 橫放不用捲 ===== */
 @media (min-width:900px) and (orientation:landscape){
  .wrap{padding-block:6px}
@@ -1419,9 +1448,34 @@ function fpRemain(){if(!FP)return 0;if(!FP.run)return FP.left;if(FP.ph==="prep"&
 function fpPaint(){const c=document.getElementById("fpc");if(!c||!FP)return;const cst=FP.steps[FP.i];if(cst&&cst.cnt&&FP.ph==="hold"){c.textContent=FP.cnt;const rg=document.getElementById("fpring");if(rg)rg.style.strokeDashoffset=(339.3*(FP.cnt/FP.total)).toFixed(1);const pp=document.getElementById("fppace");if(pp)pp.textContent=`節奏 ${FP.pace.toFixed(2).replace(/0$/,"")} 秒一下`;const ph=document.getElementById("fpph");ph.textContent=FP.run?"做":"暫停";ph.className="fph hold";return}const r=fpRemain(),sec=Math.ceil(r);c.textContent=sec>=60?Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0"):sec;
  const ring=document.getElementById("fpring");if(ring)ring.style.strokeDashoffset=(339.3*(1-Math.min(1,r/FP.total))).toFixed(1);
  const ph=document.getElementById("fpph");ph.textContent=!FP.run?"暫停":FP.ph==="prep"?(FP.talking?"聽提示":"準備"):"做";ph.className="fph "+(FP.ph==="hold"?"hold":"")}
+
+/* ===== 正顎休養期・動作圖卡（跟計時器對應） ===== */
+function cdFig(o){const L=(a,b,c="cdb")=>`<path class="${c}" d="M${a[0]} ${a[1]} L${b[0]} ${b[1]}"/>`,P=(pts,c="cdb")=>`<path class="${c}" d="M${pts.map(p=>p.join(" ")).join(" L")}"/>`;
+ return `<svg viewBox="0 0 240 140" class="cdfig" aria-hidden="true"><path class="cdfl" d="M10 124 H230"/>
+  ${o.mark||""}<circle class="cdh" cx="${o.head[0]}" cy="${o.head[1]}" r="11"/>${P([o.sh,o.hip])}<path class="cdarm" d="M${o.sh[0]+2} ${o.sh[1]+3} L${(o.hd||[104,121])[0]} ${(o.hd||[104,121])[1]}"/>${P([o.hip,o.kn,o.ft])}${o.arrow||""}</svg>`}
+const CDA=(d)=>`<path class="cda" d="${d}" marker-end="url(#cdArr)"/>`;
+const CARDS={
+ "真空腹":{fig:cdFig({head:[38,110],sh:[58,114],hip:[132,114],kn:[166,80],ft:[198,120],mark:`<ellipse class="cdm" cx="96" cy="104" rx="24" ry="9"/>`,arrow:CDA("M96 74 V96")}),
+  cue:["吐氣吐到底，肚臍往脊椎收","肋骨往下收，肩頸放鬆","收住時小口呼吸，不憋氣"],tag:"開機・補電"},
+ "臀橋":{fig:cdFig({head:[38,110],sh:[58,114],hip:[132,80],kn:[170,74],ft:[194,120],mark:`<circle class="cdm" cx="132" cy="84" r="13"/>`,el:[80,118],arrow:CDA("M118 112 V92")}),
+  cue:["腳跟踩穩，和髖同寬","吐氣捲尾骨，推到肩膀到膝蓋一直線","出力在屁股，腰不凹"]},
+ "鑽石舉腿":{fig:cdFig({head:[38,110],sh:[58,114],hip:[132,114],kn:[176,72],ft:[160,52],mark:`<path class="cdm2" d="M196 20 L214 38 L196 56 L178 38 Z"/>`,arrow:CDA("M190 104 Q204 88 196 66")}),
+  cue:["腳掌相對，膝蓋往外打開成菱形","下背貼地，吐氣抬腿、慢慢放","腰一離地，就停在高一點的地方"]},
+ "反向捲腹":{fig:cdFig({head:[38,110],sh:[58,114],hip:[130,106],kn:[104,72],ft:[142,62],mark:`<ellipse class="cdm" cx="96" cy="106" rx="22" ry="8"/>`,arrow:CDA("M162 112 Q170 86 150 76")}),
+  cue:["膝蓋彎曲，抬到桌面式","吐氣把骨盆捲離地面，膝蓋帶向胸口","慢慢放下，不要甩"]},
+ "仰臥舉腿":{fig:cdFig({head:[38,110],sh:[58,114],hip:[132,114],kn:[142,70],ft:[150,26],mark:`<ellipse class="cdm" cx="98" cy="106" rx="24" ry="8"/>`,arrow:CDA("M168 34 Q196 64 196 104")}),
+  cue:["雙腿伸直，膝蓋留一點鬆","吐氣時慢慢放下，下背貼地","腰一拱起來，就彎膝或縮小範圍"]}};
+const cdBase=n=>String(n||"").split("・")[0].trim();
+function fpCard(st){if(!st)return null;const c=CARDS[cdBase(st.n)];return c?{...c,n:cdBase(st.n)}:null}
+function cdHtml(c,big,lab){return `<div class="fcard ${big?"big":"small"}"><svg width="0" height="0" style="position:absolute"><defs><marker id="cdArr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c2553f"/></marker></defs></svg>
+  <div class="fc-fig">${c.fig}</div><div class="fc-tx">${lab?`<span class="fc-lab">${lab}</span>`:""}<b>${fwEsc(c.n)}</b><ol>${c.cue.map(t=>`<li>${fwEsc(t)}</li>`).join("")}</ol></div>
+  <button type="button" class="fc-sz" data-fp="csize" aria-label="${big?"縮小圖卡":"放大圖卡"}">${big?"縮小":"放大"}</button></div>`}
+
 function fpDraw(){const sc=$("#scrim");sc.hidden=false;const st=FP.steps[FP.i],s=fpS(st),nx=FP.steps[FP.i+1];
- sc.innerHTML=`<div class="fplay ${s.timer?"ftimer":""}" role="dialog" aria-modal="true"><div class="ftop"><span>${FP.title}</span><div class="fbar"><i style="width:${FP.i/FP.steps.length*100}%"></i></div><span>${FP.i+1}／${FP.steps.length}</span><button class="px" data-fp="close" aria-label="關閉">×</button></div>
+ const isRest=st.k==="_r",cd=fpCard(isRest?nx:st),big=fwState().cardBig!==false;
+ sc.innerHTML=`<div class="fplay ${s.timer?"ftimer":""} ${cd?"fcard-on "+(big?"cbig":"csmall"):""}" role="dialog" aria-modal="true"><div class="ftop"><span>${FP.title}</span><div class="fbar"><i style="width:${FP.i/FP.steps.length*100}%"></i></div><span>${FP.i+1}／${FP.steps.length}</span><button class="px" data-fp="close" aria-label="關閉">×</button></div>
   ${s.timer?"":`<div class="fimg">${s.img&&s.img[0]?`<img src="${s.img[0]}" alt="">`:`<span>${STRF[s.fam].n}</span>`}</div>`}
+  ${cd?cdHtml(cd,big,isRest?"下一個":""):""}
   <div class="finfo"><div class="fname"><span class="fph" id="fpph"></span><h2>${s.n}${st.side?`<em>${st.side}邊</em>`:""}</h2></div>
    ${s.h?`<p class="fcue">${s.h}</p>`:""}
    <div class="fclk"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="bg"/><circle cx="60" cy="60" r="54" id="fpring" class="fg ${FP.ph==="hold"?"hold":""}"/></svg><b id="fpc"></b><small>${FP.ph==="hold"?(st.cnt?`／${st.cnt} 下`:s.timer?"還剩":"這個動作還剩"):"準備"}</small></div>${st.cnt?`<div class="fnext" id="fppace"></div>`:""}
@@ -1429,6 +1483,7 @@ function fpDraw(){const sc=$("#scrim");sc.hidden=false;const st=FP.steps[FP.i],s
    <div class="fbtns"><button data-fp="prev">上一個</button><button class="fmain" data-fp="run">${FP.run?"暫停":"繼續"}</button><button data-fp="next">${nx?"下一個":"完成"}</button>${st.cnt?`<button data-fp="fast">快一點</button><button data-fp="say">再念一次</button><button data-fp="slow">慢一點</button>`:`<button data-fp="minus">－15 秒</button><button data-fp="say">再念一次</button><button data-fp="plus">＋15 秒</button>`}</div></div></div>`;
  sc.onclick=fpClick;fpPaint()}
 function fpClick(ev){const b=ev.target.closest("[data-fp]");if(!b)return;const a=b.dataset.fp;fpUnlock();
+ if(a==="csize"){const f=fwState();f.cardBig=f.cardBig===false;persist();fpDraw();return}
  if(a==="close"){clearTimeout(FP&&FP.t);try{speechSynthesis.cancel()}catch(e){}fpLock(false);FP=null;$("#scrim").hidden=true;fwFull(false);return}
  if(a==="next"){fpNext(1);return}
  if(a==="fast"||a==="slow"){FP.pace=Math.max(.5,Math.min(10,FP.pace+(a==="slow"?.25:-.25)));tmState().pace=FP.pace;persist();fpPaint();return}
