@@ -1114,6 +1114,7 @@ button.mh{font-family:var(--display);font-size:.95rem;color:var(--c);cursor:poin
 .fstage{position:relative;flex:1 1 0;min-height:0;background:#fff;border-radius:22px;border:1px solid var(--line);overflow:hidden}
 .fst-img{position:absolute;inset:14px;border:2px dashed #e2dcd1;border-radius:16px;background:#faf8f4;display:grid;place-items:center;color:#b5ad9f;font-size:.9rem}
 .fst-top{position:absolute;left:28px;top:24px;right:28px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.fref{display:flex;gap:6px;flex-wrap:wrap;order:9}.fref a{font-size:.75rem;color:var(--chain);background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px 10px;text-decoration:none;pointer-events:auto}
 .fst-top h2{margin:0;font-family:var(--display);font-size:clamp(1.5rem,4vh,2.4rem);line-height:1.15}
 .fst-top small{color:var(--mute);font-size:.9rem}
 .fst-cue{position:absolute;left:28px;bottom:24px;margin:0;padding:10px 14px 10px 32px;background:rgba(255,255,255,.85);border-radius:14px;font-size:.95rem;line-height:1.55;max-width:min(calc(100% - 240px),460px)}
@@ -1503,11 +1504,11 @@ function fpPaint(){const c=document.getElementById("fpc");if(!c||!FP)return;cons
 
 /* ===== 正顎休養期・動作圖卡（跟計時器對應） ===== */
 const CARDS={
- "真空腹":{cue:["吐氣吐到底，肚臍往脊椎收","肋骨往下收，肩頸放鬆","收住時小口呼吸，不憋氣"],tag:"開機・補電",img:"img/vacuum.webp"},
- "臀橋":{cue:["腳跟踩牆，和髖同寬","吐氣捲尾骨，推到肩膀到膝蓋一直線","出力在屁股，腰不凹"],img:"img/bridge.webp"},
- "鑽石舉腿":{cue:["腳掌相對，膝蓋往外打開成菱形","下背貼地，吐氣抬腿、慢慢放","腰一離地，就停在高一點的地方"],img:"img/diamond.webp"},
- "反向捲腹":{cue:["雙腳點地，膝蓋彎曲抬到桌面式","吐氣把骨盆捲離地面，膝蓋帶向胸口","慢慢放下，不要甩"],img:"img/revcrunch.webp"},
- "仰臥舉腿":{cue:["雙腿伸直，膝蓋留一點鬆","吐氣時慢慢放下，下背貼地","腰一拱起來，就彎膝或縮小範圍"],img:"img/legraise.webp"}};
+ "真空腹":{cue:["吐氣吐到底，肚臍往脊椎收","肋骨往下收，肩頸放鬆","收住時小口呼吸，不憋氣"],tag:"開機・補電",img:"img/vacuum.webp",ref:["https://xhslink.com/o/6EypRJobL79", "https://xhslink.com/o/8DnK0jIvKY4"]},
+ "臀橋":{cue:["腳跟踩牆，和髖同寬","吐氣捲尾骨，推到肩膀到膝蓋一直線","出力在屁股，腰不凹"],img:"img/bridge.webp",ref:["https://xhslink.com/o/8DnK0jIvKY4"]},
+ "鑽石舉腿":{cue:["腳掌相對，膝蓋往外打開成菱形","下背貼地，吐氣抬腿、慢慢放","腰一離地，就停在高一點的地方"],img:"img/diamond.webp",ref:["https://xhslink.com/o/5iBCwntwtEp"]},
+ "反向捲腹":{cue:["雙腳點地，膝蓋彎曲抬到桌面式","吐氣把骨盆捲離地面，膝蓋帶向胸口","慢慢放下，不要甩"],img:"img/revcrunch.webp",ref:["https://xhslink.com/o/5iBCwntwtEp"]},
+ "仰臥舉腿":{cue:["雙腿伸直，膝蓋留一點鬆","吐氣時慢慢放下，下背貼地","腰一拱起來，就彎膝或縮小範圍"],img:"img/legraise.webp",ref:["https://xhslink.com/o/5iBCwntwtEp"]}};
 const cdBase=n=>String(n||"").split("・")[0].trim();
 function fpCard(st){if(!st)return null;const c=CARDS[cdBase(st.n)];return c?{...c,n:cdBase(st.n)}:null}
 function cdHtml(c,big,lab){return `<div class="fcard ${big?"big":"small"}">
@@ -1523,7 +1524,7 @@ function fpDrawVid(G,st,s,nx){const sc=$("#scrim");const isRest=st.k==="_r",cur=
  sc.innerHTML=`<div class="fplay fvid" role="dialog" aria-modal="true"><div class="ftop"><span>${fwEsc(FP.title)}</span><div class="fbar"><i style="width:${FP.i/FP.steps.length*100}%"></i></div><span>${FP.i+1}／${FP.steps.length}</span><button class="px" data-fp="close" aria-label="關閉">×</button></div>
   <div class="fstrip" id="fstrip">${G.map((x,j)=>`<button type="button" class="fchip ${j===cur?"on":""} ${j<cur?"done":""}" data-fp="jump|${x.first}"><span class="fchip-img">${CARDS[x.base]&&CARDS[x.base].img?`<img src="${CARDS[x.base].img}" alt="">`:""}</span><b>${fwEsc(x.base)}</b><small>${x.label}</small></button>`).join("")}</div>
   <div class="fstage"><div class="fst-img ${c&&c.img?"has":""}">${c&&c.img?`<img src="${c.img}" alt="">`:"<span>圖片位置</span>"}</div>
-   <div class="fst-top"><span class="fph" id="fpph"></span><h2>${isRest?"休息":fwEsc(g.base)}</h2>${isRest?`<small>接著：${fwEsc(nx?fpS(nx).n:"")}</small>`:set?`<small>${fwEsc(set)}</small>`:""}</div>
+   <div class="fst-top"><span class="fph" id="fpph"></span><h2>${isRest?"休息":fwEsc(g.base)}</h2>${c&&c.ref&&!isRest?`<span class="fref">${c.ref.map((u,i)=>`<a href="${u}" target="_blank" rel="noopener">▶ 參考影片${c.ref.length>1?" "+(i+1):""}</a>`).join("")}</span>`:""}${isRest?`<small>接著：${fwEsc(nx?fpS(nx).n:"")}</small>`:set?`<small>${fwEsc(set)}</small>`:""}</div>
    ${c?`<ol class="fst-cue">${c.cue.map(t=>`<li>${fwEsc(t)}</li>`).join("")}</ol>`:""}
    <div class="fst-clk"><div class="fclk"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="bg"/><circle cx="60" cy="60" r="54" id="fpring" class="fg ${FP.ph==="hold"?"hold":""}"/></svg><b id="fpc"></b><small>${FP.ph==="hold"?(st.cnt?`／${st.cnt} 下`:"還剩"):"準備"}</small></div>${st.cnt?`<div class="fnext" id="fppace"></div>`:""}</div></div>
   <div class="fbtns"><button data-fp="prev">上一個</button><button class="fmain" data-fp="run">${FP.run?"暫停":"繼續"}</button><button data-fp="next">${nx?"下一個":"完成"}</button>${st.cnt?`<button data-fp="fast">快一點</button><button data-fp="say">再念一次</button><button data-fp="slow">慢一點</button>`:`<button data-fp="minus">－15 秒</button><button data-fp="say">再念一次</button><button data-fp="plus">＋15 秒</button>`}</div></div>`;
