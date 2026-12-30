@@ -1115,6 +1115,7 @@ button.mh{font-family:var(--display);font-size:.95rem;color:var(--c);cursor:poin
 .fstage{position:relative;flex:1 1 0;min-height:0;background:#fff;border-radius:22px;border:1px solid var(--line);overflow:hidden}
 .fst-img{position:absolute;inset:14px;border:2px dashed #e2dcd1;border-radius:16px;background:#faf8f4;display:grid;place-items:center;color:#b5ad9f;font-size:.9rem}
 .fst-top{position:absolute;left:28px;top:24px;right:28px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.rt-hbtn{display:block;margin:10px auto 0;border:0;background:none;color:var(--mute);font:inherit;font-size:.85rem;cursor:pointer}.rt-hl{display:flex;flex-direction:column;gap:8px;margin-top:6px}.rt-hid{opacity:.7}
 .frefall{border:1px solid var(--line);background:#fff;color:var(--chain);border-radius:99px;padding:4px 12px;font:inherit;font-size:.8rem;white-space:nowrap;cursor:pointer}
 .frefs{position:absolute;inset:0;z-index:30;background:rgba(40,34,28,.35);display:grid;place-items:center;padding:20px}
 .frefs-in{background:#fff;border-radius:20px;padding:16px;width:min(440px,100%);display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 40px rgba(0,0,0,.18)}
@@ -1418,7 +1419,10 @@ function rtFromFw(id,name){const f=fwState();return {id:"rt_fw_"+id,n:name,pace:
 const rtL=()=>{const f=fwState();if(!f.routines)f.routines=JSON.parse(JSON.stringify(RT_SEED));
  if(!f.rtMig1){f.rtMig1=1;const R=f.routines,at=R.findIndex(r=>r.id==="rt_neck1");R.splice(at<0?R.length:at,0,JSON.parse(JSON.stringify(RT_NECK)));R.push(rtFromFw("all","整體伸展"))}
  if(!f.rtMig2){f.rtMig2=1;const R=f.routines,x=R.find(r=>r.id==="rt_neck"),nw=JSON.parse(JSON.stringify(RT_NECK));if(x)x.steps=nw.steps;else{const at=R.findIndex(r=>r.id==="rt_neck1");R.splice(at<0?R.length:at,0,nw)}}
+ if(!f.rtMig3){f.rtMig3=1;const R=f.routines;R.forEach(r=>{if(["rt_neck1","rt_neck2","rt_fw_all"].includes(r.id))r.hide=true});
+  if(!R.some(r=>r.id==="rt_fw_front"))R.push(rtFromFw("front","前劈"));if(!R.some(r=>r.id==="rt_fw_side"))R.push(rtFromFw("side","側劈"))}
  return f.routines};
+let rtShowH=false;
 let rtE=null;
 const rtSum=a=>(a.t==="sec"?fwFmt(a.sec):a.cnt+" 下")+(a.sets>1?" × "+a.sets+" 組":"")+(a.sets>1&&a.rest?"・休息 "+a.rest+" 下":"");
 function rtGo(R){const steps=[];R.steps.forEach(a=>{const n=Math.max(1,a.sets|0);for(let k=1;k<=n;k++){
@@ -1437,9 +1441,10 @@ function rtDraw(){const sc=$("#scrim");sc.hidden=false;const L=rtL(),E=rtE;
      <label>×<input class="rt-in rt-num" data-rs="sets" type="number" value="${a.sets||1}">組</label><label>休息<input class="rt-in rt-num" data-rs="rest" type="number" value="${a.rest||0}">下</label></div></div>
      <button type="button" class="rt-x" data-rt="sdel|${i}">✕</button></div>`).join("")}</div>
    <button type="button" class="rt-add" data-rt="sadd">＋ 加一個動作</button>
-   <div class="rt-foot"><button type="button" class="rt-del" data-rt="rdel">刪除方案</button><span><button type="button" class="rt-btn" data-rt="cancel">取消</button><button type="button" class="fgo rt-save" data-rt="save">存起來</button></span></div>`
-  :`<div class="rt-list" data-rtl="r">${L.map((R,i)=>`<div class="rt-row rt-card" data-i="${i}"><span class="rt-dr" data-rtdr>⋮⋮</span><div class="rt-m"><b>${fwEsc(R.n)}</b><small>${R.steps.map(a=>fwEsc(a.n)).join(" → ")}</small></div><button type="button" class="rt-btn" data-rt="edit|${i}">改</button><button type="button" class="fgo rt-go" data-rt="go|${i}">開始</button></div>`).join("")}</div>
-   <button type="button" class="rt-add" data-rt="new">＋ 新增方案</button><p class="tm-note">按住 ⋮⋮ 拖曳換順序。組間休息用「下」，跟數數同一個節奏。</p>`;
+   <div class="rt-foot"><span><button type="button" class="rt-del" data-rt="rdel">刪除方案</button>${E._i>=0?`<button type="button" class="rt-btn" data-rt="hide">收起來</button>`:""}</span><span><button type="button" class="rt-btn" data-rt="cancel">取消</button><button type="button" class="fgo rt-save" data-rt="save">存起來</button></span></div>`
+  :`<div class="rt-list" data-rtl="r">${L.map((R,i)=>R.hide?"":`<div class="rt-row rt-card" data-i="${i}"><span class="rt-dr" data-rtdr>⋮⋮</span><div class="rt-m"><b>${fwEsc(R.n)}</b><small>${R.steps.map(a=>fwEsc(a.n)).join(" → ")}</small></div><button type="button" class="rt-btn" data-rt="edit|${i}">改</button><button type="button" class="fgo rt-go" data-rt="go|${i}">開始</button></div>`).join("")}</div>
+   <button type="button" class="rt-add" data-rt="new">＋ 新增方案</button>
+   ${L.some(R=>R.hide)?`<button type="button" class="rt-hbtn" data-rt="showh">收起來的方案（${L.filter(R=>R.hide).length}）${rtShowH?"▴":"▾"}</button>${rtShowH?`<div class="rt-hl">${L.map((R,i)=>R.hide?`<div class="rt-row rt-card rt-hid"><div class="rt-m"><b>${fwEsc(R.n)}</b><small>${R.steps.map(a=>fwEsc(a.n)).join(" → ")}</small></div><button type="button" class="rt-btn" data-rt="unhide|${i}">放回</button><button type="button" class="fgo rt-go" data-rt="go|${i}">開始</button></div>`:"").join("")}</div>`:""}`:""}<p class="tm-note">按住 ⋮⋮ 拖曳換順序。組間休息用「下」，跟數數同一個節奏。</p>`;
  sc.innerHTML=`<div class="fadd ftm" role="dialog" aria-modal="true"><div class="tm-in">${head}${body}</div></div>`;
  const keep=()=>{if(!rtE)return;sc.querySelectorAll("[data-re]").forEach(x=>{rtE[x.dataset.re]=x.dataset.re==="pace"?Math.max(.5,parseFloat(x.value)||2):x.value});
   sc.querySelectorAll(".rt-row[data-i]").forEach(row=>{const a=rtE.steps[+row.dataset.i];if(!a)return;row.querySelectorAll("[data-rs]").forEach(x=>{const k=x.dataset.rs;a[k]=/^(sec|cnt|sets|rest)$/.test(k)?Math.max(0,parseInt(x.value)||0):x.value})})};
@@ -1453,6 +1458,9 @@ function rtDraw(){const sc=$("#scrim");sc.hidden=false;const L=rtL(),E=rtE;
   else if(a==="sdel"){keep();rtE.steps.splice(i,1)}
   else if(a==="cancel")rtE=null;
   else if(a==="save"){keep();const k=rtE._i;delete rtE._i;rtE.steps=rtE.steps.filter(x=>(x.n||"").trim());if(k>=0)L[k]=rtE;else L.push(rtE);rtE=null;persist()}
+  else if(a==="hide"){if(rtE._i>=0)L[rtE._i].hide=true;rtE=null;persist()}
+  else if(a==="unhide"){L[i].hide=false;persist()}
+  else if(a==="showh"){rtShowH=!rtShowH}
   else if(a==="rdel"){if(!confirm("刪除「"+rtE.n+"」？"))return;if(rtE._i>=0)L.splice(rtE._i,1);rtE=null;persist()}
   rtDraw()};
  sc.onchange=ev=>{if(ev.target.dataset.rs==="t"){keep();rtDraw()}};
@@ -1460,7 +1468,7 @@ function rtDraw(){const sc=$("#scrim");sc.hidden=false;const L=rtL(),E=rtE;
   const mv=e=>{const y=e.clientY;const t=[...list.querySelectorAll(".rt-row")].find(x=>x!==row&&(()=>{const q=x.getBoundingClientRect();return y>q.top&&y<q.bottom})());
    if(t){const q=t.getBoundingClientRect();list.insertBefore(row,y<q.top+q.height/2?t:t.nextSibling)}};
   const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);const ord=[...list.querySelectorAll(".rt-row")].map(x=>+x.dataset.i);
-   if(list.dataset.rtl==="r"){const o=L.slice();ord.forEach((k,j)=>L[j]=o[k]);persist()}else{const o=rtE.steps.slice();rtE.steps=ord.map(k=>o[k])}rtDraw()};
+   if(list.dataset.rtl==="r"){const o=L.slice();L.splice(0,L.length,...ord.map(k=>o[k]),...o.filter(r=>r.hide));persist()}else{const o=rtE.steps.slice();rtE.steps=ord.map(k=>o[k])}rtDraw()};
   addEventListener("pointermove",mv);addEventListener("pointerup",up)}}
 
 /* 播放器 */
