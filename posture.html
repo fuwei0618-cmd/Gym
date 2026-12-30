@@ -1108,6 +1108,7 @@ button.mh{font-family:var(--display);font-size:.95rem;color:var(--c);cursor:poin
 .fchip.done{opacity:.45}
 .fst-img.has{border:0;background:transparent;inset:56px 20px 20px}
 .fst-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.fst-img img.f2{animation:fxf 6s infinite}@keyframes fxf{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
 .fc-fig img{width:100%;height:100%;object-fit:contain;display:block}
 .fchip-img img{width:100%;height:100%;object-fit:contain}
 .fc-fig:has(img){border:0;background:transparent}
@@ -1412,11 +1413,16 @@ const RT_SEED=[
  {id:"rt_neck1",n:"肩頸・躺",pace:2,steps:[{n:"W 上下滑",t:"cnt",cnt:10,sets:2,rest:10},{n:"內外旋招財貓",t:"cnt",cnt:10,sets:2,rest:10},{n:"雙手合十・上吸下吐",t:"cnt",cnt:10,sets:1,rest:0}]},
  {id:"rt_neck2",n:"肩頸・靠牆",pace:2,steps:[{n:"摸耳夾背",t:"cnt",cnt:10,sets:2,rest:10},{n:"肩外旋",t:"cnt",cnt:10,sets:2,rest:10},{n:"雙臂後收",t:"cnt",cnt:10,sets:2,rest:10},{n:"棍子練背",t:"cnt",cnt:10,sets:2,rest:10}]},
  {id:"rt_core",n:"核心",pace:2,steps:[{n:"真空腹・開機",t:"sec",sec:10,sets:10,rest:3},{n:"臀橋",t:"cnt",cnt:15,sets:1,rest:0},{n:"鑽石舉腿",t:"cnt",cnt:10,sets:1,rest:0},{n:"真空腹・補電",t:"sec",sec:10,sets:5,rest:3},{n:"反向捲腹",t:"cnt",cnt:10,sets:1,rest:0},{n:"仰臥舉腿",t:"cnt",cnt:10,sets:1,rest:0}]}];
-const rtL=()=>{const f=fwState();if(!f.routines)f.routines=JSON.parse(JSON.stringify(RT_SEED));return f.routines};
+const RT_NECK={id:"rt_neck",n:"肩頸",pace:2,steps:[{n:"W 上下滑",t:"cnt",cnt:10,sets:2,rest:10},{n:"內外旋招財貓",t:"cnt",cnt:10,sets:2,rest:10},{n:"摸耳夾背",t:"cnt",cnt:10,sets:2,rest:10},{n:"肩外旋",t:"cnt",cnt:10,sets:2,rest:10},{n:"雙臂後收",t:"cnt",cnt:10,sets:2,rest:10},{n:"棍子練背",t:"cnt",cnt:10,sets:2,rest:10},{n:"雙手合十・上吸下吐",t:"cnt",cnt:10,sets:1,rest:0}]};
+function rtFromFw(id,name){const f=fwState();return {id:"rt_fw_"+id,n:name,pace:2,steps:(f.r[id]||[]).filter(([k])=>STRS[k]).map(([k,sec])=>({n:STRS[k].n,t:"sec",sec,sets:1,rest:0,k,side:fwSides(k)}))}}
+const rtL=()=>{const f=fwState();if(!f.routines)f.routines=JSON.parse(JSON.stringify(RT_SEED));
+ if(!f.rtMig1){f.rtMig1=1;const R=f.routines,at=R.findIndex(r=>r.id==="rt_neck1");R.splice(at<0?R.length:at,0,JSON.parse(JSON.stringify(RT_NECK)));R.push(rtFromFw("all","整體伸展"))}
+ return f.routines};
 let rtE=null;
 const rtSum=a=>(a.t==="sec"?fwFmt(a.sec):a.cnt+" 下")+(a.sets>1?" × "+a.sets+" 組":"")+(a.sets>1&&a.rest?"・休息 "+a.rest+" 下":"");
 function rtGo(R){const steps=[];R.steps.forEach(a=>{const n=Math.max(1,a.sets|0);for(let k=1;k<=n;k++){
-   steps.push(a.t==="sec"?{k:"_t",n:a.n+(n>1?`・第${fpCn(k)}組`:""),sec:+a.sec||10,side:"",noprep:k>1}:{k:"_t",n:a.n+(n>1?`・第${fpCn(k)}組`:""),cnt:+a.cnt||10,sec:0,side:"",noprep:k>1,pace:+R.pace||2});
+   const tag=n>1?`・第${fpCn(k)}組`:"",mk=(lab,np)=>a.t==="sec"?{k:"_t",n:a.n+lab,sec:+a.sec||10,side:"",noprep:np,sk:a.k}:{k:"_t",n:a.n+lab,cnt:+a.cnt||10,sec:0,side:"",noprep:np,pace:+R.pace||2,sk:a.k};
+   if(a.side){steps.push(mk(tag+"・右邊",k>1));steps.push(mk(tag+"・左邊",false))}else steps.push(mk(tag,k>1));
    if(k<n&&+a.rest>0)steps.push({k:"_r",n:"休息",cnt:+a.rest,sec:0,side:"",noprep:true,pace:+R.pace||2});}});
  if(!steps.length)return;fwFull(true);FP={pace:+R.pace||2,steps,title:R.n,i:0,ph:"prep",end:0,left:0,run:true,talking:false,last:-1};fpUnlock();fpLock(true);fpEnter()}
 function rtDraw(){const sc=$("#scrim");sc.hidden=false;const L=rtL(),E=rtE;
@@ -1525,14 +1531,17 @@ function cdHtml(c,big,lab){return `<div class="fcard ${big?"big":"small"}">
 function fpGroups(){if(FP.G)return FP.G;const G=[];FP.steps.forEach((t,i)=>{if(t.k==="_r"){if(G.length)G[G.length-1].last=i;return}const b=cdBase(t.n),g=G[G.length-1];
   if(g&&g.base===b&&g.last===i-1){g.last=i;g.n++}else G.push({base:b,first:i,last:i,n:1,t})});
  G.forEach(g=>{const t=g.t;g.label=(t.cnt?t.cnt+" 下":fwFmt(t.sec))+(g.n>1?" × "+g.n:"")});return FP.G=G}
-function fpRefsHtml(G){const m=new Map();G.forEach(g=>{const c=CARDS[g.base];(c&&c.ref||[]).forEach(u=>{if(!m.has(u))m.set(u,[]);const l=m.get(u);if(!l.includes(g.base))l.push(g.base)})});
+function cdOf(g){const c=CARDS[g.base];if(c)return c;const t=g.t,S=t&&t.sk&&STRS[t.sk];if(!S)return null;
+ let cue=String(S.h||"").split(/[；。]/).map(x=>x.trim()).filter(Boolean);if(cue.length<2)cue=String(S.h||"").split("，").map(x=>x.trim()).filter(Boolean);
+ return {cue:cue.slice(0,3),img:S.img&&S.img[0]||"",img2:S.img&&S.img[1]||""}}
+function fpRefsHtml(G){const m=new Map();G.forEach(g=>{const c=cdOf(g);(c&&c.ref||[]).forEach(u=>{if(!m.has(u))m.set(u,[]);const l=m.get(u);if(!l.includes(g.base))l.push(g.base)})});
  let i=0;return `<div class="frefs" data-fp="refsx"><div class="frefs-in"><div class="frefs-h"><b>參考影片</b><button data-fp="refsx" aria-label="關閉">×</button></div>
  ${[...m].map(([u,ns])=>`<a href="${u}" target="_blank" rel="noopener"><span>影片 ${++i}</span><b>${ns.map(fwEsc).join("・")}</b><i>開啟 ›</i></a>`).join("")}</div></div>`}
-function fpDrawVid(G,st,s,nx){const sc=$("#scrim");const isRest=st.k==="_r",cur=G.findIndex(g=>FP.i>=g.first&&FP.i<=g.last),g=G[Math.max(0,cur)],c=CARDS[g.base];
+function fpDrawVid(G,st,s,nx){const sc=$("#scrim");const isRest=st.k==="_r",cur=G.findIndex(g=>FP.i>=g.first&&FP.i<=g.last),g=G[Math.max(0,cur)],c=cdOf(g);
  const set=st.n.split("・").slice(1).join("・");
- sc.innerHTML=`<div class="fplay fvid" role="dialog" aria-modal="true"><div class="ftop"><span>${fwEsc(FP.title)}</span><div class="fbar"><i style="width:${FP.i/FP.steps.length*100}%"></i></div><span>${FP.i+1}／${FP.steps.length}</span>${G.some(x=>CARDS[x.base]&&CARDS[x.base].ref)?`<button class="frefall" data-fp="refs">▶ 全部影片</button>`:""}<button class="px" data-fp="close" aria-label="關閉">×</button></div>
-  ${FP.refs?fpRefsHtml(G):""}<div class="fstrip" id="fstrip">${G.map((x,j)=>`<button type="button" class="fchip ${j===cur?"on":""} ${j<cur?"done":""}" data-fp="jump|${x.first}"><span class="fchip-img">${CARDS[x.base]&&CARDS[x.base].img?`<img src="${CARDS[x.base].img}" alt="">`:""}</span><b>${fwEsc(x.base)}</b><small>${x.label}</small></button>`).join("")}</div>
-  <div class="fstage"><div class="fst-img ${c&&c.img?"has":""}">${c&&c.img?`<img src="${c.img}" alt="">`:"<span>圖片位置</span>"}</div>
+ sc.innerHTML=`<div class="fplay fvid" role="dialog" aria-modal="true"><div class="ftop"><span>${fwEsc(FP.title)}</span><div class="fbar"><i style="width:${FP.i/FP.steps.length*100}%"></i></div><span>${FP.i+1}／${FP.steps.length}</span>${G.some(x=>{const c=cdOf(x);return c&&c.ref})?`<button class="frefall" data-fp="refs">▶ 全部影片</button>`:""}<button class="px" data-fp="close" aria-label="關閉">×</button></div>
+  ${FP.refs?fpRefsHtml(G):""}<div class="fstrip" id="fstrip">${G.map((x,j)=>`<button type="button" class="fchip ${j===cur?"on":""} ${j<cur?"done":""}" data-fp="jump|${x.first}"><span class="fchip-img">${(c2=>c2&&c2.img?`<img src="${c2.img}" alt="">`:"")(cdOf(x))}</span><b>${fwEsc(x.base)}</b><small>${x.label}</small></button>`).join("")}</div>
+  <div class="fstage"><div class="fst-img ${c&&c.img?"has":""}">${c&&c.img?`<img src="${c.img}" alt="">${c.img2?`<img class="f2" src="${c.img2}" alt="">`:""}`:"<span>圖片位置</span>"}</div>
    <div class="fst-top"><span class="fph" id="fpph"></span><h2>${isRest?"休息":fwEsc(g.base)}</h2>${c&&c.ref&&!isRest?`<span class="fref">${c.ref.map((u,i)=>`<a href="${u}" target="_blank" rel="noopener">▶ 參考影片${c.ref.length>1?" "+(i+1):""}</a>`).join("")}</span>`:""}${isRest?`<small>接著：${fwEsc(nx?fpS(nx).n:"")}</small>`:set?`<small>${fwEsc(set)}</small>`:""}</div>
    ${c?`<ol class="fst-cue">${c.cue.map(t=>`<li>${fwEsc(t)}</li>`).join("")}</ol>`:""}
    <div class="fst-clk"><div class="fclk"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="bg"/><circle cx="60" cy="60" r="54" id="fpring" class="fg ${FP.ph==="hold"?"hold":""}"/></svg><b id="fpc"></b><small>${FP.ph==="hold"?(st.cnt?`／${st.cnt} 下`:"還剩"):"準備"}</small></div>${st.cnt?`<div class="fnext" id="fppace"></div>`:""}</div></div>
