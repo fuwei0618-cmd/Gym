@@ -1548,6 +1548,7 @@ function fpPaint(){const c=document.getElementById("fpc");if(!c||!FP)return;cons
 
 /* ===== 正顎休養期・動作圖卡（跟計時器對應） ===== */
 const CARDS={
+ "水平外展懸空滑（影片3）":{cue:["趴著，額頭墊書，手臂往旁邊伸直","手懸空，從身側滑到頭上方","肩胛往下壓，手不碰地"],ref:["img/muscle3.mp4"],img:"img/phs3.webp"},
  "俯臥W字":{cue:["趴著，額頭墊書，手擺成 W", "手肘和手一起離地抬起", "肩胛往下、往中間收，不聳肩"],ref:["img/muscle2.mp4"],img:"img/pw.webp"},
  "反手背手提拉":{cue:["趴著，手背放在後腰", "手往上提離開背", "手肘往中間夾，脖子不出力"],ref:["img/muscle2.mp4"],img:"img/pbh.webp"},
  "水平外展懸空滑":{cue:["趴著，手臂往旁邊伸直", "手懸空，從身側滑到頭上方", "肩胛往下壓，手不碰地"],ref:["img/muscle2.mp4"],img:"img/phs.webp"},
@@ -1597,10 +1598,10 @@ function fpGroups(){if(FP.G)return FP.G;const G=[];FP.steps.forEach((t,i)=>{if(t
 function cdOf(g){const c=CARDS[g.base];if(c)return c;const t=g.t,S=t&&t.sk&&STRS[t.sk];if(!S)return null;
  let cue=String(S.h||"").split(/[；。]/).map(x=>x.trim()).filter(Boolean);if(cue.length<2)cue=String(S.h||"").split("，").map(x=>x.trim()).filter(Boolean);
  return {cue:cue.slice(0,3),img:S.img&&S.img[0]||"",img2:S.img&&S.img[1]||""}}
-const ALT={"W 上下滑":["俯臥W字"],"躺姿招財貓":["俯臥屈肘外旋"],"躺姿平舉轉手":["俯臥T字內外旋"],"面牆單手畫弧":["水平外展懸空滑","俯臥水平外展"],"面牆游泳手":["俯臥大範圍畫弧"],"肩胛畫圈":["俯臥肩胛畫圈"],"摸耳夾背":["俯臥枕後抱頭提拉"],"肩外旋":["俯臥屈肘外旋"],"雙臂後收":["反手背手提拉","屈肘肩後伸"]};
+const ALT={"W 上下滑":["俯臥W字"],"躺姿招財貓":["俯臥屈肘外旋"],"躺姿平舉轉手":["俯臥T字內外旋"],"面牆單手畫弧":["水平外展懸空滑","水平外展懸空滑（影片3）","俯臥水平外展"],"面牆游泳手":["俯臥大範圍畫弧"],"肩胛畫圈":["俯臥肩胛畫圈"],"摸耳夾背":["俯臥枕後抱頭提拉"],"肩外旋":["俯臥屈肘外旋"],"雙臂後收":["反手背手提拉","屈肘肩後伸"]};
 function cdAlt(g){const al=ALT[g.base],f=fwState(),k=al?Math.min((f.alt||{})[g.base]|0,al.length):0;
  if(k>0&&CARDS[al[k-1]])return {c:CARDS[al[k-1]],name:al[k-1],k,al};return {c:cdOf(g),name:g.base,k:0,al}}
-function fpAltLab(AL){return AL.k===0?"加強版 ▸":AL.k<AL.al.length?"加強版 2 ▸":"原版 ↺"}
+function fpAltLab(AL){return AL.k===0?"加強版 ▸":AL.k<AL.al.length?`加強版 ${AL.k+1} ▸`:"原版 ↺"}
 function fpRefLinks(c){return c&&c.ref?c.ref.map((u,i)=>`<a href="${u}" target="_blank" rel="noopener">▶ 影片${c.ref.length>1?" "+(i+1):""}</a>`).join(""):""}
 function fpAltSwap(){const G=fpGroups(),cur=G.findIndex(g=>FP.i>=g.first&&FP.i<=g.last),g=G[Math.max(0,cur)],AL=cdAlt(g),c=AL.c,sc=$("#scrim");if(!sc)return;
  const nm=sc.querySelector("#fpname");if(nm&&FP.steps[FP.i].k!=="_r")nm.textContent=AL.name;
