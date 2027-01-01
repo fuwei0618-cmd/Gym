@@ -1196,6 +1196,23 @@ button.mh{font-family:var(--display);font-size:.95rem;color:var(--c);cursor:poin
  .tli b{font-size:.64rem;line-height:1.2}.tli small{font-size:.56rem}
  .tg{gap:3px}.tlleft{gap:5px}
 }
+
+/* 影片式播放：畫面放大、按鈕浮在畫面上 */
+.fplay.fvid{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
+.fplay.fvid .fstage{margin-bottom:0}
+.fplay.fvid .fst-img.has{inset:0!important;border-radius:0}
+.fplay.fvid .fst-top{right:auto!important;max-width:min(60%,420px);background:rgba(255,255,255,.72);border-radius:14px;padding:8px 12px;left:12px!important;top:12px!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:3}
+.fplay.fvid .fst-clk{z-index:3}
+.fplay.fvid .fst-cue{bottom:76px!important;z-index:3;background:rgba(255,255,255,.72)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.fplay.fvid .fbtns{position:absolute!important;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));width:min(760px,calc(100% - 40px))!important;max-width:none!important;z-index:20;margin:0!important;grid-template-columns:repeat(6,1fr)!important;gap:6px!important;padding:6px;border-radius:18px;background:rgba(255,255,255,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.fplay.fvid .fbtns button{padding:10px 2px!important;font-size:.82rem!important;border-radius:12px;background:rgba(236,230,221,.88);box-shadow:0 1px 4px rgba(0,0,0,.08);white-space:nowrap}
+.fplay.fvid .fbtns button.fmain{background:rgba(196,80,60,.92)}
+@media (max-width:560px){
+ .fplay.fvid .fbtns{width:calc(100% - 28px)!important;gap:4px!important;padding:4px}
+ .fplay.fvid .fbtns button{font-size:.72rem!important;padding:9px 1px!important}
+ .fplay.fvid .fst-cue{bottom:64px!important}
+}
+@media (orientation:portrait){.fplay.fvid .fst-img.isvid{overflow:hidden}.fplay.fvid .fst-img.isvid img{transform:scale(1.3)}}
 </style>
 <div class="wrap">
 <header>
@@ -1424,6 +1441,7 @@ const rtL=()=>{const f=fwState();if(!f.routines)f.routines=JSON.parse(JSON.strin
  if(!f.rtMig4){f.rtMig4=1;const R=f.routines,x=R.find(r=>r.id==="rt_neck");
   if(x&&!x.steps.some(a=>a.n==="肩胛畫圈")){const at=x.steps.findIndex(a=>a.n==="摸耳夾背");x.steps.splice(at<0?x.steps.length:at,0,{n:"肩胛畫圈",t:"cnt",cnt:10,sets:2,rest:10})}
   if(!R.some(r=>r.id==="rt_stick")){const at=R.findIndex(r=>r.id==="rt_neck");R.splice(at+1,0,{id:"rt_stick",n:"盤棍",pace:2,steps:["扭轉乾坤","左右挑水","俯身轉體","左右搖擺","前後繞肩","上舉下拉","左側繞肩","右側繞肩","左側盤棍","右側盤棍"].map(n=>({n,t:"sec",sec:30,sets:1,rest:0}))})}}
+ if(!f.rtMig5){f.rtMig5=1;const R=f.routines;if(!R.some(r=>r.id==="rt_prone"))R.push({id:"rt_prone",n:"肩頸・趴姿加強版",pace:2,hide:true,steps:[{"n": "俯臥W字", "t": "cnt", "cnt": 20, "sets": 1, "rest": 0}, {"n": "反手背手提拉", "t": "cnt", "cnt": 20, "sets": 1, "rest": 0}, {"n": "水平外展懸空滑", "t": "cnt", "cnt": 20, "sets": 1, "rest": 0}, {"n": "俯臥大範圍畫弧", "t": "cnt", "cnt": 20, "sets": 1, "rest": 0}, {"n": "俯臥枕後抱頭提拉", "t": "cnt", "cnt": 20, "sets": 1, "rest": 0}, {"n": "俯臥T字內外旋", "t": "cnt", "cnt": 20, "sets": 1, "rest": 0}, {"n": "屈肘肩後伸", "t": "cnt", "cnt": 20, "sets": 1, "rest": 0}, {"n": "俯臥肩胛畫圈", "t": "cnt", "cnt": 20, "sets": 1, "rest": 0}, {"n": "俯臥屈肘外旋", "t": "cnt", "cnt": 20, "sets": 1, "rest": 0}, {"n": "俯臥水平外展", "t": "cnt", "cnt": 20, "sets": 1, "rest": 0}]})}
  return f.routines};
 let rtShowH=false;
 let rtE=null;
@@ -1528,6 +1546,16 @@ function fpPaint(){const c=document.getElementById("fpc");if(!c||!FP)return;cons
 
 /* ===== 正顎休養期・動作圖卡（跟計時器對應） ===== */
 const CARDS={
+ "俯臥W字":{cue:["趴著，額頭墊書，手擺成 W", "手肘和手一起離地抬起", "肩胛往下、往中間收，不聳肩"],ref:["img/muscle2.mp4"],img:"img/pw.webp"},
+ "反手背手提拉":{cue:["趴著，手背放在後腰", "手往上提離開背", "手肘往中間夾，脖子不出力"],ref:["img/muscle2.mp4"],img:"img/pbh.webp"},
+ "水平外展懸空滑":{cue:["趴著，手臂往旁邊伸直", "手懸空，從身側滑到頭上方", "肩胛往下壓，手不碰地"],ref:["img/muscle2.mp4"],img:"img/phs.webp"},
+ "俯臥大範圍畫弧":{cue:["趴著，手背從後腰出發", "手往旁邊畫大弧到頭頂", "原路回來，全程手懸空"],ref:["img/muscle2.mp4"],img:"img/parc.webp"},
+ "俯臥枕後抱頭提拉":{cue:["趴著，雙手抱後腦", "手肘往上提離地", "不用手拉頭，脖子放長"],ref:["img/muscle2.mp4"],img:"img/pneck.webp"},
+ "俯臥T字內外旋":{cue:["趴著，手臂往旁邊打直成 T", "整隻手臂往前轉、往後轉", "從肩關節轉，不是只轉手腕"],ref:["img/muscle3.mp4"],img:"img/pt.webp"},
+ "屈肘肩後伸":{cue:["趴著，手肘彎在身側", "手肘往天花板方向抬", "肩胛往中間、往下夾"],ref:["img/muscle3.mp4"],img:"img/pext.webp"},
+ "俯臥肩胛畫圈":{cue:["趴著，手伸直往前放", "只用肩胛骨畫圈", "手臂不彎，脖子放鬆"],ref:["img/muscle3.mp4"],img:"img/pcirc.webp"},
+ "俯臥屈肘外旋":{cue:["趴著，手肘彎 90 度、上臂平放", "前臂往上轉到跟地板平行", "手肘不離地面太高"],ref:["img/muscle3.mp4"],img:"img/per.webp"},
+ "俯臥水平外展":{cue:["趴著，手臂往旁邊伸直", "整隻手臂抬離地面", "大拇指朝上，不聳肩"],ref:["img/muscle3.mp4"],img:"img/phabd.webp"},
  "肩胛畫圈":{cue: ["面對牆，手掌貼牆、手肘伸直", "只用肩胛骨畫圈：往上、往後、往下、往前", "手臂不彎，脖子放鬆"], ref: ["img/muscle3.mp4"],img:"img/scap_circle.webp"},
  "扭轉乾坤":{cue:["棍子橫放在肩後，雙手平舉扶住", "上半身往左、往右轉", "骨盆朝前不跟著轉"],ref:["img/stick.mp4"],img:"img/stick1.webp"},
  "左右挑水":{cue:["雙手握棍，一手上一手下斜放", "身體往側邊彎，換邊", "手臂伸長，不聳肩"],ref:["img/stick.mp4"],img:"img/stick2.webp"},
@@ -1574,7 +1602,7 @@ function fpDrawVid(G,st,s,nx){const sc=$("#scrim");const isRest=st.k==="_r",cur=
  const set=st.n.split("・").slice(1).join("・");
  sc.innerHTML=`<div class="fplay fvid" role="dialog" aria-modal="true"><div class="ftop"><span>${fwEsc(FP.title)}</span><div class="fbar"><i style="width:${FP.i/FP.steps.length*100}%"></i></div><span>${FP.i+1}／${FP.steps.length}</span>${G.some(x=>{const c=cdOf(x);return c&&c.ref})?`<button class="frefall" data-fp="refs">▶ 全部影片</button>`:""}<button class="px" data-fp="close" aria-label="關閉">×</button></div>
   ${FP.refs?fpRefsHtml(G):""}<div class="fstrip" id="fstrip">${G.map((x,j)=>`<button type="button" class="fchip ${j===cur?"on":""} ${j<cur?"done":""}" data-fp="jump|${x.first}"><span class="fchip-img">${(c2=>c2&&c2.img?`<img src="${c2.img}" alt="">`:"")(cdOf(x))}</span><b>${fwEsc(x.base)}</b><small>${x.label}</small></button>`).join("")}</div>
-  <div class="fstage"><div class="fst-img ${c&&c.img?"has":""}">${c&&c.img?`<img src="${c.img}" alt="">${c.img2?`<img class="f2" src="${c.img2}" alt="">`:""}`:"<span>圖片位置</span>"}</div>
+  <div class="fstage"><div class="fst-img ${c&&c.img?"has":""} ${c&&c.img&&/^img\//.test(c.img)&&!/(vacuum|bridge|diamond|revcrunch|legraise|cat|ear|extrot)\.webp/.test(c.img)?"isvid":""}">${c&&c.img?`<img src="${c.img}" alt="">${c.img2?`<img class="f2" src="${c.img2}" alt="">`:""}`:"<span>圖片位置</span>"}</div>
    <div class="fst-top"><span class="fph" id="fpph"></span><h2>${isRest?"休息":fwEsc(g.base)}</h2>${c&&c.ref&&!isRest?`<span class="fref">${c.ref.map((u,i)=>`<a href="${u}" target="_blank" rel="noopener">▶ 參考影片${c.ref.length>1?" "+(i+1):""}</a>`).join("")}</span>`:""}${isRest?`<small>接著：${fwEsc(nx?fpS(nx).n:"")}</small>`:set?`<small>${fwEsc(set)}</small>`:""}</div>
    ${c?`<ol class="fst-cue">${c.cue.map(t=>`<li>${fwEsc(t)}</li>`).join("")}</ol>`:""}
    <div class="fst-clk"><div class="fclk"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="bg"/><circle cx="60" cy="60" r="54" id="fpring" class="fg ${FP.ph==="hold"?"hold":""}"/></svg><b id="fpc"></b><small>${FP.ph==="hold"?(st.cnt?`／${st.cnt} 下`:"還剩"):"準備"}</small></div>${st.cnt?`<div class="fnext" id="fppace"></div>`:""}</div></div>
