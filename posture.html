@@ -1116,6 +1116,7 @@ button.mh{font-family:var(--display);font-size:.95rem;color:var(--c);cursor:poin
 .fst-img{position:absolute;inset:14px;border:2px dashed #e2dcd1;border-radius:16px;background:#faf8f4;display:grid;place-items:center;color:#b5ad9f;font-size:.9rem}
 .fst-top{position:absolute;left:28px;top:24px;right:28px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .rt-hbtn{display:block;margin:10px auto 0;border:0;background:none;color:var(--mute);font:inherit;font-size:.85rem;cursor:pointer}.rt-hl{display:flex;flex-direction:column;gap:8px;margin-top:6px}.rt-hid{opacity:.7}
+.faltb{border:1px solid var(--chain);background:#fff;color:var(--chain);border-radius:99px;padding:3px 10px;font:inherit;font-size:.75rem;cursor:pointer;pointer-events:auto}.faltb.on{background:var(--chain);color:#fff}
 .frefall{border:1px solid var(--line);background:#fff;color:var(--chain);border-radius:99px;padding:4px 12px;font:inherit;font-size:.8rem;white-space:nowrap;cursor:pointer}
 .frefs{position:absolute;inset:0;z-index:30;background:rgba(40,34,28,.35);display:grid;place-items:center;padding:20px}
 .frefs-in{background:#fff;border-radius:20px;padding:16px;width:min(440px,100%);display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 40px rgba(0,0,0,.18)}
@@ -1212,7 +1213,7 @@ button.mh{font-family:var(--display);font-size:.95rem;color:var(--c);cursor:poin
  .fplay.fvid .fbtns button{font-size:.72rem!important;padding:9px 1px!important}
  .fplay.fvid .fst-cue{bottom:64px!important}
 }
-@media (orientation:portrait){.fplay.fvid .fst-img.isvid{overflow:hidden}.fplay.fvid .fst-img.isvid img{transform:scale(1.3)}}
+
 </style>
 <div class="wrap">
 <header>
@@ -1595,15 +1596,18 @@ function fpGroups(){if(FP.G)return FP.G;const G=[];FP.steps.forEach((t,i)=>{if(t
 function cdOf(g){const c=CARDS[g.base];if(c)return c;const t=g.t,S=t&&t.sk&&STRS[t.sk];if(!S)return null;
  let cue=String(S.h||"").split(/[；。]/).map(x=>x.trim()).filter(Boolean);if(cue.length<2)cue=String(S.h||"").split("，").map(x=>x.trim()).filter(Boolean);
  return {cue:cue.slice(0,3),img:S.img&&S.img[0]||"",img2:S.img&&S.img[1]||""}}
+const ALT={"W 上下滑":["俯臥W字"],"躺姿招財貓":["俯臥屈肘外旋"],"躺姿平舉轉手":["俯臥T字內外旋"],"面牆單手畫弧":["水平外展懸空滑","俯臥水平外展"],"面牆游泳手":["俯臥大範圍畫弧"],"肩胛畫圈":["俯臥肩胛畫圈"],"摸耳夾背":["俯臥枕後抱頭提拉"],"肩外旋":["俯臥屈肘外旋"],"雙臂後收":["反手背手提拉","屈肘肩後伸"]};
+function cdAlt(g){const al=ALT[g.base],f=fwState(),k=al?Math.min((f.alt||{})[g.base]|0,al.length):0;
+ if(k>0&&CARDS[al[k-1]])return {c:CARDS[al[k-1]],name:al[k-1],k,al};return {c:cdOf(g),name:g.base,k:0,al}}
 function fpRefsHtml(G){const m=new Map();G.forEach(g=>{const c=cdOf(g);(c&&c.ref||[]).forEach(u=>{if(!m.has(u))m.set(u,[]);const l=m.get(u);if(!l.includes(g.base))l.push(g.base)})});
  let i=0;return `<div class="frefs" data-fp="refsx"><div class="frefs-in"><div class="frefs-h"><b>參考影片</b><button data-fp="refsx" aria-label="關閉">×</button></div>
  ${[...m].map(([u,ns])=>`<a href="${u}" target="_blank" rel="noopener"><span>影片 ${++i}</span><b>${ns.map(fwEsc).join("・")}</b><i>開啟 ›</i></a>`).join("")}</div></div>`}
-function fpDrawVid(G,st,s,nx){const sc=$("#scrim");const isRest=st.k==="_r",cur=G.findIndex(g=>FP.i>=g.first&&FP.i<=g.last),g=G[Math.max(0,cur)],c=cdOf(g);
+function fpDrawVid(G,st,s,nx){const sc=$("#scrim");const isRest=st.k==="_r",cur=G.findIndex(g=>FP.i>=g.first&&FP.i<=g.last),g=G[Math.max(0,cur)],AL=cdAlt(g),c=AL.c;
  const set=st.n.split("・").slice(1).join("・");
  sc.innerHTML=`<div class="fplay fvid" role="dialog" aria-modal="true"><div class="ftop"><span>${fwEsc(FP.title)}</span><div class="fbar"><i style="width:${FP.i/FP.steps.length*100}%"></i></div><span>${FP.i+1}／${FP.steps.length}</span>${G.some(x=>{const c=cdOf(x);return c&&c.ref})?`<button class="frefall" data-fp="refs">▶ 全部影片</button>`:""}<button class="px" data-fp="close" aria-label="關閉">×</button></div>
-  ${FP.refs?fpRefsHtml(G):""}<div class="fstrip" id="fstrip">${G.map((x,j)=>`<button type="button" class="fchip ${j===cur?"on":""} ${j<cur?"done":""}" data-fp="jump|${x.first}"><span class="fchip-img">${(c2=>c2&&c2.img?`<img src="${c2.img}" alt="">`:"")(cdOf(x))}</span><b>${fwEsc(x.base)}</b><small>${x.label}</small></button>`).join("")}</div>
+  ${FP.refs?fpRefsHtml(G):""}<div class="fstrip" id="fstrip">${G.map((x,j)=>`<button type="button" class="fchip ${j===cur?"on":""} ${j<cur?"done":""}" data-fp="jump|${x.first}"><span class="fchip-img">${(c2=>c2&&c2.img?`<img src="${c2.img}" alt="">`:"")(cdAlt(x).c)}</span><b>${fwEsc(cdAlt(x).name)}</b><small>${x.label}</small></button>`).join("")}</div>
   <div class="fstage"><div class="fst-img ${c&&c.img?"has":""} ${c&&c.img&&/^img\//.test(c.img)&&!/(vacuum|bridge|diamond|revcrunch|legraise|cat|ear|extrot)\.webp/.test(c.img)?"isvid":""}">${c&&c.img?`<img src="${c.img}" alt="">${c.img2?`<img class="f2" src="${c.img2}" alt="">`:""}`:"<span>圖片位置</span>"}</div>
-   <div class="fst-top"><span class="fph" id="fpph"></span><h2>${isRest?"休息":fwEsc(g.base)}</h2>${c&&c.ref&&!isRest?`<span class="fref">${c.ref.map((u,i)=>`<a href="${u}" target="_blank" rel="noopener">▶ 參考影片${c.ref.length>1?" "+(i+1):""}</a>`).join("")}</span>`:""}${isRest?`<small>接著：${fwEsc(nx?fpS(nx).n:"")}</small>`:set?`<small>${fwEsc(set)}</small>`:""}</div>
+   <div class="fst-top"><span class="fph" id="fpph"></span><h2>${isRest?"休息":fwEsc(AL.name)}</h2>${!isRest&&AL.al?`<button type="button" class="faltb ${AL.k?"on":""}" data-fp="alt">${AL.k===0?"換加強版 ▸":AL.k<AL.al.length?"下一個加強版 ▸":"換回原版 ↺"}</button>`:""}${c&&c.ref&&!isRest?`<span class="fref">${c.ref.map((u,i)=>`<a href="${u}" target="_blank" rel="noopener">▶ 參考影片${c.ref.length>1?" "+(i+1):""}</a>`).join("")}</span>`:""}${isRest?`<small>接著：${fwEsc(nx?fpS(nx).n:"")}</small>`:set?`<small>${fwEsc(set)}</small>`:""}</div>
    ${c?`<ol class="fst-cue">${c.cue.map(t=>`<li>${fwEsc(t)}</li>`).join("")}</ol>`:""}
    <div class="fst-clk"><div class="fclk"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="bg"/><circle cx="60" cy="60" r="54" id="fpring" class="fg ${FP.ph==="hold"?"hold":""}"/></svg><b id="fpc"></b><small>${FP.ph==="hold"?(st.cnt?`／${st.cnt} 下`:"還剩"):"準備"}</small></div>${st.cnt?`<div class="fnext" id="fppace"></div>`:""}</div></div>
   <div class="fbtns"><button data-fp="prev">上一個</button><button class="fmain" data-fp="run">${FP.run?"暫停":"繼續"}</button><button data-fp="next">${nx?"下一個":"完成"}</button>${st.cnt?`<button data-fp="fast">快一點</button><button data-fp="say">再念一次</button><button data-fp="slow">慢一點</button>`:`<button data-fp="minus">－15 秒</button><button data-fp="say">再念一次</button><button data-fp="plus">＋15 秒</button>`}</div></div>`;
@@ -1624,6 +1628,7 @@ function fpDraw(){const sc=$("#scrim");sc.hidden=false;const st=FP.steps[FP.i],s
  sc.onclick=fpClick;fpPaint()}
 function fpClick(ev){const b=ev.target.closest("[data-fp]");if(!b)return;const a=b.dataset.fp;fpUnlock();
  if(a.startsWith("jump|")){try{speechSynthesis.cancel()}catch(e){}FP.i=+a.split("|")[1];FP.run=true;fpEnter();return}
+ if(a==="alt"){const G=fpGroups(),cur=G.findIndex(g=>FP.i>=g.first&&FP.i<=g.last),g=G[Math.max(0,cur)],al=ALT[g.base];if(al){const f=fwState();f.alt=f.alt||{};f.alt[g.base]=((f.alt[g.base]|0)+1)%(al.length+1);persist();fpDraw()}return}
  if(a==="refs"){FP.refs=true;fpDraw();return}
  if(a==="refsx"){if(ev.target.closest(".frefs-in")&&!ev.target.closest("button"))return;FP.refs=false;fpDraw();return}
  if(a==="csize"){const f=fwState();f.cardBig=f.cardBig===false;persist();fpDraw();return}
