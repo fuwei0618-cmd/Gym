@@ -1421,6 +1421,9 @@ const rtL=()=>{const f=fwState();if(!f.routines)f.routines=JSON.parse(JSON.strin
  if(!f.rtMig2){f.rtMig2=1;const R=f.routines,x=R.find(r=>r.id==="rt_neck"),nw=JSON.parse(JSON.stringify(RT_NECK));if(x)x.steps=nw.steps;else{const at=R.findIndex(r=>r.id==="rt_neck1");R.splice(at<0?R.length:at,0,nw)}}
  if(!f.rtMig3){f.rtMig3=1;const R=f.routines;R.forEach(r=>{if(["rt_neck1","rt_neck2","rt_fw_all"].includes(r.id))r.hide=true});
   if(!R.some(r=>r.id==="rt_fw_front"))R.push(rtFromFw("front","前劈"));if(!R.some(r=>r.id==="rt_fw_side"))R.push(rtFromFw("side","側劈"))}
+ if(!f.rtMig4){f.rtMig4=1;const R=f.routines,x=R.find(r=>r.id==="rt_neck");
+  if(x&&!x.steps.some(a=>a.n==="肩胛畫圈")){const at=x.steps.findIndex(a=>a.n==="摸耳夾背");x.steps.splice(at<0?x.steps.length:at,0,{n:"肩胛畫圈",t:"cnt",cnt:10,sets:2,rest:10})}
+  if(!R.some(r=>r.id==="rt_stick")){const at=R.findIndex(r=>r.id==="rt_neck");R.splice(at+1,0,{id:"rt_stick",n:"盤棍",pace:2,steps:["扭轉乾坤","左右挑水","俯身轉體","左右搖擺","前後繞肩","上舉下拉","左側繞肩","右側繞肩","左側盤棍","右側盤棍"].map(n=>({n,t:"sec",sec:30,sets:1,rest:0}))})}}
  return f.routines};
 let rtShowH=false;
 let rtE=null;
@@ -1525,15 +1528,26 @@ function fpPaint(){const c=document.getElementById("fpc");if(!c||!FP)return;cons
 
 /* ===== 正顎休養期・動作圖卡（跟計時器對應） ===== */
 const CARDS={
- "W 上下滑":{cue:["躺平、雙手擺成 W，手背和手肘貼地", "手沿著地板往上滑成 Y，再滑回 W", "肋骨不翻起、肩膀不聳"],ref:["https://xhslink.com/o/6JnA9iM4mfl"],img:"img/w_slide.webp"},
+ "肩胛畫圈":{cue: ["面對牆，手掌貼牆、手肘伸直", "只用肩胛骨畫圈：往上、往後、往下、往前", "手臂不彎，脖子放鬆"], ref: ["img/muscle3.mp4"],img:"img/scap_circle.webp"},
+ "扭轉乾坤":{cue:["棍子橫放在肩後，雙手平舉扶住", "上半身往左、往右轉", "骨盆朝前不跟著轉"],ref:["img/stick.mp4"],img:"img/stick1.webp"},
+ "左右挑水":{cue:["雙手握棍，一手上一手下斜放", "身體往側邊彎，換邊", "手臂伸長，不聳肩"],ref:["img/stick.mp4"],img:"img/stick2.webp"},
+ "俯身轉體":{cue:["腳打開、微微彎腰", "棍子一端往上指、一端往下", "左右轉換，眼睛跟著上面那端"],ref:["img/stick.mp4"],img:"img/stick3.webp"},
+ "左右搖擺":{cue:["雙手寬握，把棍子舉過頭", "身體往左、往右側彎", "肋骨不往前翻"],ref:["img/stick.mp4"],img:"img/stick4.webp"},
+ "前後繞肩":{cue:["雙手寬握，棍子放在身體前面", "手伸直，把棍子從頭頂繞到背後", "再繞回前面，握太緊就握寬一點"],ref:["img/stick.mp4"],img:"img/stick5.webp"},
+ "上舉下拉":{cue:["雙手寬握，舉過頭", "手肘往下拉，棍子拉到頭後", "肩胛往下收，不聳肩"],ref:["img/stick.mp4"],img:"img/stick6.webp"},
+ "左側繞肩":{cue:["左手握棍", "棍子繞著左肩從前往後轉", "動作放慢，別甩到臉"],ref:["img/stick.mp4"],img:"img/stick7.webp"},
+ "右側繞肩":{cue:["右手握棍", "棍子繞著右肩從前往後轉", "動作放慢，別甩到臉"],ref:["img/stick.mp4"],img:"img/stick8.webp"},
+ "左側盤棍":{cue:["左手握棍中段", "棍子在身體左側畫 8 字", "手腕放鬆，跟著身體轉"],ref:["img/stick.mp4"],img:"img/stick9.webp"},
+ "右側盤棍":{cue:["右手握棍中段", "棍子在身體右側畫 8 字", "手腕放鬆，跟著身體轉"],ref:["img/stick.mp4"],img:"img/stick10.webp"},
+ "W 上下滑":{cue:["躺平、雙手擺成 W，手背和手肘貼地", "手沿著地板往上滑成 Y，再滑回 W", "肋骨不翻起、肩膀不聳"],ref:["https://xhslink.com/o/6JnA9iM4mfl","img/muscle2.mp4"],img:"img/w_slide.webp"},
  "雙手合十":{cue:["雙手合十舉過頭，吸氣", "吐氣時雙手往下帶到胸前", "肋骨往下收，肩膀放鬆"],ref:["https://xhslink.com/o/6JnA9iM4mfl"],img:"img/palms.webp"},
- "雙臂後收":{cue:["雙手手背貼在後腰","手肘往後、往中間夾，再放開","脖子放長，不聳肩"],ref:["https://xhslink.com/o/7ewx2N67dqC"],img:"img/arms_back.webp"},
- "肩外旋":{cue:["手肘貼在身體兩側、彎 90 度，前臂朝前","前臂往外打開，肩胛往中間、往下夾","手肘不離開身體，不聳肩"],ref:["https://xhslink.com/o/7ewx2N67dqC"],img:"img/extrot.webp"},
- "摸耳夾背":{cue:["雙手輕扶後腦，手肘往前併攏","手肘往兩側打開，肩胛往中間、往下夾","脖子不往前推，不用手壓頭"],img:"img/ear.webp",ref:["https://xhslink.com/o/7ewx2N67dqC"]},
+ "雙臂後收":{cue:["雙手手背貼在後腰","手肘往後、往中間夾，再放開","脖子放長，不聳肩"],ref:["https://xhslink.com/o/7ewx2N67dqC","img/muscle2.mp4","img/muscle3.mp4"],img:"img/arms_back.webp"},
+ "肩外旋":{cue:["手肘貼在身體兩側、彎 90 度，前臂朝前","前臂往外打開，肩胛往中間、往下夾","手肘不離開身體，不聳肩"],ref:["https://xhslink.com/o/7ewx2N67dqC","img/muscle3.mp4"],img:"img/extrot.webp"},
+ "摸耳夾背":{cue:["雙手輕扶後腦，手肘往前併攏","手肘往兩側打開，肩胛往中間、往下夾","脖子不往前推，不用手壓頭"],img:"img/ear.webp",ref:["https://xhslink.com/o/7ewx2N67dqC","img/muscle2.mp4"]},
  "躺姿招財貓":{cue:["躺平、雙手握球，手肘抬到肩膀高、彎 90 度","一手往上轉、一手往下轉，再交換","手肘和肩膀不離地、不聳肩"],img:"img/cat.webp",ref:["img/neck5.mp4"]},
- "躺姿平舉轉手":{cue:["躺平、雙手握球往兩側平放","整隻手臂往前轉、往後轉","肩膀貼地，從肩關節轉"],ref:["img/neck5.mp4"],img:"img/lie_t.webp"},
- "面牆單手畫弧":{cue:["面對牆站，手掌貼牆、肩膀高","手沿著牆往上畫到頭頂斜上方，再回來","肋骨不翻、腰不往前拱"],ref:["img/neck5.mp4"],img:"img/wall_arc.webp"},
- "面牆游泳手":{cue:["面對牆站，手背從後腰出發","往旁邊畫一圈，畫到頭頂貼牆","慢慢原路回來，不聳肩"],ref:["img/neck5.mp4"],img:"img/wall_swim.webp"},
+ "躺姿平舉轉手":{cue:["躺平、雙手握球往兩側平放","整隻手臂往前轉、往後轉","肩膀貼地，從肩關節轉"],ref:["img/neck5.mp4","img/muscle3.mp4"],img:"img/lie_t.webp"},
+ "面牆單手畫弧":{cue:["面對牆站，手掌貼牆、肩膀高","手沿著牆往上畫到頭頂斜上方，再回來","肋骨不翻、腰不往前拱"],ref:["img/neck5.mp4","img/muscle2.mp4","img/muscle3.mp4"],img:"img/wall_arc.webp"},
+ "面牆游泳手":{cue:["面對牆站，手背從後腰出發","往旁邊畫一圈，畫到頭頂貼牆","慢慢原路回來，不聳肩"],ref:["img/neck5.mp4","img/muscle2.mp4"],img:"img/wall_swim.webp"},
  "坐姿交替轉手":{cue:["坐直，雙手握球，手肘抬到肩膀高、彎 90 度","一手往上轉到頭頂、一手往下轉到腰側","經過兩手平舉，換邊"],ref:["img/neck5.mp4"],img:"img/seat_rot.webp"},
  "真空腹":{cue:["吐氣吐到底，肚臍往脊椎收","肋骨往下收，肩頸放鬆","收住時小口呼吸，不憋氣"],tag:"開機・補電",img:"img/vacuum.webp",ref:["https://xhslink.com/o/6EypRJobL79", "https://xhslink.com/o/8DnK0jIvKY4"]},
  "臀橋":{cue:["腳跟踩牆，和髖同寬","吐氣捲尾骨，推到肩膀到膝蓋一直線","出力在屁股，腰不凹"],img:"img/bridge.webp",ref:["https://xhslink.com/o/8DnK0jIvKY4"]},
