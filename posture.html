@@ -1118,6 +1118,13 @@ button.mh{font-family:var(--display);font-size:.95rem;color:var(--c);cursor:poin
 .rt-hbtn{display:block;margin:10px auto 0;border:0;background:none;color:var(--mute);font:inherit;font-size:.85rem;cursor:pointer}.rt-hl{display:flex;flex-direction:column;gap:8px;margin-top:6px}.rt-hid{opacity:.7}
 .frow{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;overflow:hidden;margin-top:2px}.frow .fref{order:0;flex-wrap:nowrap}.frow .fref a,.frow .faltb{white-space:nowrap;flex:none}
 .ftag{font-size:.72rem;color:#6b7a5e;background:#e8eee0;border-radius:99px;padding:2px 9px;align-self:flex-start}
+.falt-pop{position:absolute;left:0;top:calc(100% + 6px);z-index:30;background:rgba(255,255,255,.97);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;gap:4px;width:max-content;max-width:min(92vw,420px)}
+.falt-pop[hidden]{display:none}
+.falt-it{display:flex;align-items:center;gap:10px;border:1.5px solid transparent;background:none;border-radius:12px;padding:5px 10px 5px 5px;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
+.falt-it.on{border-color:var(--chain);background:#fbeee9}
+.falt-im{width:52px;height:40px;border-radius:8px;overflow:hidden;background:#f1ece4;flex:none}.falt-im img{width:100%;height:100%;object-fit:cover}
+.falt-it b{display:block;font-size:.9rem}.falt-it small{display:block;font-size:.72rem;color:var(--mute)}
+.fplay.fvid .fst-top{overflow:visible}.fplay.fvid .fst-top h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.frow{overflow:visible!important}
 .faltb{border:1px solid var(--chain);background:#fff;color:var(--chain);border-radius:99px;padding:3px 10px;font:inherit;font-size:.75rem;cursor:pointer;pointer-events:auto}.faltb.on{background:var(--chain);color:#fff}
 .frefall{border:1px solid var(--line);background:#fff;color:var(--chain);border-radius:99px;padding:4px 12px;font:inherit;font-size:.8rem;white-space:nowrap;cursor:pointer}
 .frefs{position:absolute;inset:0;z-index:30;background:rgba(40,34,28,.35);display:grid;place-items:center;padding:20px}
@@ -1605,12 +1612,15 @@ const TAG={"雙手合十":"呼吸・肋骨","肩胛畫圈":"肩胛活動","W 上
 const ALT={"W 上下滑":["俯臥W字"],"躺姿招財貓":["俯臥屈肘外旋"],"躺姿平舉轉手":["俯臥T字內外旋"],"面牆單手畫弧":["水平外展懸空滑","水平外展懸空滑（影片3）","俯臥水平外展"],"面牆游泳手":["俯臥大範圍畫弧"],"肩胛畫圈":["俯臥肩胛畫圈"],"摸耳夾背":["俯臥枕後抱頭提拉"],"肩外旋":["俯臥屈肘外旋"],"雙臂後收":["反手背手提拉","屈肘肩後伸"]};
 function cdAlt(g){const al=ALT[g.base],f=fwState(),k=al?Math.min((f.alt||{})[g.base]|0,al.length):0;
  if(k>0&&CARDS[al[k-1]])return {c:CARDS[al[k-1]],name:al[k-1],k,al};return {c:cdOf(g),name:g.base,k:0,al}}
-function fpAltLab(AL){return AL.k===0?"加強版 ▸":AL.k<AL.al.length?`加強版 ${AL.k+1} ▸`:"原版 ↺"}
+const ALT_SRC={"俯臥W字":"影片2 第1個","俯臥屈肘外旋":"影片3 第5個","俯臥T字內外旋":"影片3 第1個","水平外展懸空滑":"影片2 第3個","水平外展懸空滑（影片3）":"影片3 第3個","俯臥水平外展":"影片3 第6個","俯臥大範圍畫弧":"影片2 第4個","俯臥肩胛畫圈":"影片3 第4個","俯臥枕後抱頭提拉":"影片2 第5個","反手背手提拉":"影片2 第2個","屈肘肩後伸":"影片3 第2個"};
+function fpAltLab(AL){return (AL.k===0?"原版":AL.al.length>1?`加強版 ${AL.k}`:"加強版")+" ▾"}
+function fpAltPop(g){const al=ALT[g.base];if(!al)return "";const k=cdAlt(g).k,list=[{n:g.base,c:cdOf(g),lab:"原版"}].concat(al.map((n,i)=>({n,c:CARDS[n],lab:(al.length>1?`加強版 ${i+1}`:"加強版")+(ALT_SRC[n]?"・"+ALT_SRC[n]:"")})));
+ return `<div class="falt-pop" id="fpaltpop" hidden>${list.map((x,i)=>`<button type="button" class="falt-it ${i===k?"on":""}" data-fp="altset|${i}"><span class="falt-im">${x.c&&x.c.img?`<img src="${x.c.img}" alt="">`:""}</span><span><b>${fwEsc(x.n)}</b><small>${x.lab}</small></span></button>`).join("")}</div>`}
 function fpRefLinks(c){return c&&c.ref?c.ref.map((u,i)=>`<a href="${u}" target="_blank" rel="noopener">▶ 影片${c.ref.length>1?" "+(i+1):""}</a>`).join(""):""}
 function fpAltSwap(){const G=fpGroups(),cur=G.findIndex(g=>FP.i>=g.first&&FP.i<=g.last),g=G[Math.max(0,cur)],AL=cdAlt(g),c=AL.c,sc=$("#scrim");if(!sc)return;
  const nm=sc.querySelector("#fpname");if(nm&&FP.steps[FP.i].k!=="_r")nm.textContent=AL.name;
  const b=sc.querySelector("#fpalt");if(b){b.textContent=fpAltLab(AL);b.classList.toggle("on",AL.k>0)}
- const r=sc.querySelector("#fpref");if(r)r.innerHTML=fpRefLinks(c);
+ const r=sc.querySelector("#fpref");if(r)r.innerHTML=fpRefLinks(c);sc.querySelectorAll(".falt-it").forEach((x,i)=>x.classList.toggle("on",i===AL.k));
  const im=sc.querySelector(".fst-img img:not(.f2)");if(im&&c&&c.img)im.src=c.img;
  const cu=sc.querySelector(".fst-cue");if(cu&&c)cu.innerHTML=c.cue.map(t=>`<li>${fwEsc(t)}</li>`).join("");
  const ch=sc.querySelectorAll(".fchip")[cur];if(ch){const ci=ch.querySelector(".fchip-img img");if(ci&&c&&c.img)ci.src=c.img;const cb=ch.querySelector("b");if(cb)cb.textContent=TAG[g.base]||AL.name}}
@@ -1622,7 +1632,7 @@ function fpDrawVid(G,st,s,nx){const sc=$("#scrim");const isRest=st.k==="_r",cur=
  sc.innerHTML=`<div class="fplay fvid" role="dialog" aria-modal="true"><div class="ftop"><span>${fwEsc(FP.title)}</span><div class="fbar"><i style="width:${FP.i/FP.steps.length*100}%"></i></div><span>${FP.i+1}／${FP.steps.length}</span>${G.some(x=>{const c=cdOf(x);return c&&c.ref})?`<button class="frefall" data-fp="refs">▶ 全部影片</button>`:""}<button class="px" data-fp="close" aria-label="關閉">×</button></div>
   ${FP.refs?fpRefsHtml(G):""}<div class="fstrip" id="fstrip">${G.map((x,j)=>`<button type="button" class="fchip ${j===cur?"on":""} ${j<cur?"done":""}" data-fp="jump|${x.first}"><span class="fchip-img">${(c2=>c2&&c2.img?`<img src="${c2.img}" alt="">`:"")(cdAlt(x).c)}</span><b>${fwEsc(TAG[x.base]||cdAlt(x).name)}</b><small>${x.label}</small></button>`).join("")}</div>
   <div class="fstage"><div class="fst-img ${c&&c.img?"has":""} ${c&&c.img&&/^img\//.test(c.img)&&!/(vacuum|bridge|diamond|revcrunch|legraise|cat|ear|extrot)\.webp/.test(c.img)?"isvid":""}">${c&&c.img?`<img src="${c.img}" alt="">${c.img2?`<img class="f2" src="${c.img2}" alt="">`:""}`:"<span>圖片位置</span>"}</div>
-   <div class="fst-top"><span class="fph" id="fpph"></span><h2 id="fpname">${isRest?"休息":fwEsc(AL.name)}</h2>${!isRest&&TAG[g.base]?`<span class="ftag">練：${TAG[g.base]}</span>`:""}${isRest?`<small>接著：${fwEsc(nx?fpS(nx).n:"")}</small>`:set?`<small>${fwEsc(set)}</small>`:""}${!isRest&&(AL.al||c&&c.ref)?`<div class="frow">${AL.al?`<button type="button" class="faltb ${AL.k?"on":""}" data-fp="alt" id="fpalt">${fpAltLab(AL)}</button>`:""}<span class="fref" id="fpref">${fpRefLinks(c)}</span></div>`:""}</div>
+   <div class="fst-top"><span class="fph" id="fpph"></span><h2 id="fpname">${isRest?"休息":fwEsc(AL.name)}</h2>${!isRest&&TAG[g.base]?`<span class="ftag">練：${TAG[g.base]}</span>`:""}${isRest?`<small>接著：${fwEsc(nx?fpS(nx).n:"")}</small>`:set?`<small>${fwEsc(set)}</small>`:""}${!isRest&&(AL.al||c&&c.ref)?`<div class="frow">${AL.al?`<button type="button" class="faltb ${AL.k?"on":""}" data-fp="alt" id="fpalt">${fpAltLab(AL)}</button>${fpAltPop(g)}`:""}<span class="fref" id="fpref">${fpRefLinks(c)}</span></div>`:""}</div>
    ${c?`<ol class="fst-cue">${c.cue.map(t=>`<li>${fwEsc(t)}</li>`).join("")}</ol>`:""}
    <div class="fst-clk"><div class="fclk"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="bg"/><circle cx="60" cy="60" r="54" id="fpring" class="fg ${FP.ph==="hold"?"hold":""}"/></svg><b id="fpc"></b><small>${FP.ph==="hold"?(st.cnt?`／${st.cnt} 下`:"還剩"):"準備"}</small></div>${st.cnt?`<div class="fnext" id="fppace"></div>`:""}</div></div>
   <div class="fbtns"><button data-fp="prev">上一個</button><button class="fmain" data-fp="run">${FP.run?"暫停":"繼續"}</button><button data-fp="next">${nx?"下一個":"完成"}</button>${st.cnt?`<button data-fp="fast">快一點</button><button data-fp="say">再念一次</button><button data-fp="slow">慢一點</button>`:`<button data-fp="minus">－15 秒</button><button data-fp="say">再念一次</button><button data-fp="plus">＋15 秒</button>`}</div></div>`;
@@ -1644,7 +1654,8 @@ function fpDraw(){const sc=$("#scrim");sc.hidden=false;const st=FP.steps[FP.i],s
  sc.onclick=fpClick;fpPaint()}
 function fpClick(ev){const b=ev.target.closest("[data-fp]");if(!b)return;const a=b.dataset.fp;fpUnlock();
  if(a.startsWith("jump|")){try{speechSynthesis.cancel()}catch(e){}FP.i=+a.split("|")[1];FP.run=true;fpEnter();return}
- if(a==="alt"){const G=fpGroups(),cur=G.findIndex(g=>FP.i>=g.first&&FP.i<=g.last),g=G[Math.max(0,cur)],al=ALT[g.base];if(al){const f=fwState();f.alt=f.alt||{};f.alt[g.base]=((f.alt[g.base]|0)+1)%(al.length+1);persist();fpAltSwap()}return}
+ if(a==="alt"){const pp=document.getElementById("fpaltpop");if(pp)pp.hidden=!pp.hidden;return}
+ if(a.startsWith("altset|")){const G=fpGroups(),cur=G.findIndex(g=>FP.i>=g.first&&FP.i<=g.last),g=G[Math.max(0,cur)];if(ALT[g.base]){const f=fwState();f.alt=f.alt||{};f.alt[g.base]=+a.split("|")[1];persist();fpAltSwap()}const pp=document.getElementById("fpaltpop");if(pp)pp.hidden=true;return}
  if(a==="refs"){FP.refs=true;fpDraw();return}
  if(a==="refsx"){if(ev.target.closest(".frefs-in")&&!ev.target.closest("button"))return;FP.refs=false;fpDraw();return}
  if(a==="csize"){const f=fwState();f.cardBig=f.cardBig===false;persist();fpDraw();return}
