@@ -1130,6 +1130,16 @@ button.mh{font-family:var(--display);font-size:.95rem;color:var(--c);cursor:poin
 .rti-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px}.rti-h b{font-family:var(--display);font-size:1.15rem}.rti-h button{border:0;background:none;font-size:1.5rem;color:var(--mute);cursor:pointer}
 .rti-note{margin:0 16px 8px;padding:8px 12px 8px 26px;background:#fff;border-radius:12px;font-size:.82rem;line-height:1.55;color:var(--ink)}
 .rti-list{overflow:auto;padding:0 12px 14px;display:flex;flex-direction:column;gap:6px}
+.rti-box{width:min(980px,100%)!important}
+.rti-t{border-collapse:collapse;font-size:.8rem;min-width:640px;background:#fff;border-radius:12px;overflow:hidden}
+.rti-t th{position:sticky;top:0;background:#ece6dc;text-align:left;padding:7px 8px;font-weight:700;white-space:nowrap;z-index:1}
+.rti-t td{padding:7px 8px;border-top:1px solid #eee6da;vertical-align:top;line-height:1.45}
+.rti-t td:first-child{color:var(--chain);font-weight:700;text-align:center}
+.rti-t td:nth-child(2){white-space:nowrap;position:sticky;left:0;background:#fff}
+.rti-t th:nth-child(2){position:sticky;left:0;z-index:2}
+.rti-t .ftag{white-space:nowrap}
+.rti-t .rti-al{color:#8a6a3e;white-space:nowrap}
+.rti-list{overflow:auto!important;display:block!important}
 .rti-r{display:grid;grid-template-columns:26px 1fr;gap:8px;background:#fff;border-radius:12px;padding:8px 10px}
 .rti-n{width:24px;height:24px;border-radius:50%;background:var(--chain);color:#fff;font-size:.75rem;display:grid;place-items:center;font-weight:700}
 .rti-r b{font-size:.92rem;margin-right:6px}.rti-r small{display:block;font-size:.78rem;color:var(--mute);margin-top:2px}.rti-r .rti-al{color:#8a6a3e}
@@ -1473,10 +1483,12 @@ function rtGo(R){const steps=[];R.steps.forEach(a=>{const n=Math.max(1,a.sets|0)
    if(k<n&&+a.rest>0)steps.push({k:"_r",n:"休息",cnt:+a.rest,sec:0,side:"",noprep:true,pace:+R.pace||2});}});
  if(!steps.length)return;fwFull(true);FP={pace:+R.pace||2,steps,title:R.n,i:0,ph:"prep",end:0,left:0,run:true,talking:false,last:-1};fpUnlock();fpLock(true);fpEnter()}
 const RT_WHY={"雙手合十": "先把肋骨收下來，後面的動作才不會翻肋骨代償", "W 上下滑": "地板撐著，最容易找到肩胛往下、往後的感覺", "躺姿平舉轉手": "小範圍旋轉，幫肩關節暖身", "躺姿招財貓": "旋轉範圍加大", "肩胛畫圈": "站起來先讓肩胛四個方向都活動開", "雙臂後收": "手在下面練夾背，最簡單", "肩外旋": "手肘貼身練旋轉，對抗圓肩", "摸耳夾背": "手舉到頭旁邊夾背，難度往上", "面牆單手畫弧": "手臂往頭頂走，肩胛要控制得更多", "面牆游泳手": "範圍最大，把前面練的全部串起來", "坐姿交替轉手": "動態旋轉，做完肩膀鬆開", "真空腹・開機": "先把深層核心叫醒", "臀橋": "臀部出力，骨盆擺正", "仰臥舉腿": "最難，趁精神最好做，腰才不拱", "鑽石舉腿": "夾磚，帶到大腿內側", "真空腹・補電": "中段再收一次，維持核心", "反向捲腹": "最簡單、骨盆往後捲，收尾下背放鬆", "瑜伽磚墊骶骨": "先把前傾的骨盆帶回來", "仰臥抬腿": "躺著拉後側最安全", "低位弓箭步": "打開髖前", "靠牆弓箭步": "髖前再加大腿前", "仰臥英雄式": "大腿前側最深", "靠牆坐姿抬腿": "換坐姿拉後側", "坐姿前屈": "後側最深，收尾", "靠牆蹬腳": "先讓內側出力啟動", "束角": "打開鼠蹊", "單腿側開": "一邊一邊慢慢開", "開腿（坐角式）": "兩邊一起開", "蛙腳推膝": "髖往外轉", "青蛙趴": "內側深層，手肘撐、臉不壓地", "趴著靠牆青蛙": "靠牆再加深", "趴著靠牆橫劈": "完整側劈收尾", "扭轉乾坤": "轉開胸椎", "左右挑水": "拉側腰", "俯身轉體": "轉體加上腿後", "左右搖擺": "側腰再來一次", "前後繞肩": "肩關節大範圍", "上舉下拉": "肩胛往下收", "左側繞肩": "單邊肩膀", "右側繞肩": "單邊肩膀", "左側盤棍": "肩膀協調", "右側盤棍": "肩膀協調"};
+const RT_MAIN={"雙手合十": "肋骨下沉、腹部和呼吸配合", "肩胛畫圈": "肩胛骨上提、下壓、前推、後收", "W 上下滑": "下斜方肌，手舉高時不聳肩", "躺姿招財貓": "棘下肌、小圓肌，肩關節穩定", "肩外旋": "棘下肌、小圓肌，肩關節穩定", "坐姿交替轉手": "棘下肌、小圓肌，肩關節穩定", "躺姿平舉轉手": "手臂打開時的旋轉控制", "雙臂後收": "菱形肌、中斜方肌，打開胸口", "摸耳夾背": "菱形肌、中斜方肌，打開胸口", "面牆單手畫弧": "中下斜方肌、三角肌後側", "面牆游泳手": "肩關節完整畫一圈，所有肌肉合作", "真空腹": "腹橫肌（最深層的腹肌）", "臀橋": "臀大肌、大腿後側", "仰臥舉腿": "下腹、髂腰肌，控制腰不拱", "鑽石舉腿": "下腹、大腿內收肌", "反向捲腹": "下腹，骨盆往後捲的控制", "瑜伽磚墊骶骨": "髖前放鬆，骨盆回正", "仰臥抬腿": "大腿後側肌群", "低位弓箭步": "髂腰肌（髖前）", "靠牆弓箭步": "髂腰肌、股直肌", "仰臥英雄式": "股四頭肌（大腿前）", "靠牆坐姿抬腿": "大腿後側肌群", "坐姿前屈": "大腿後側、小腿", "靠牆蹬腳": "內收肌出力啟動", "束角": "內收肌、髖外轉肌", "單腿側開": "單側內收肌", "開腿（坐角式）": "內收肌、大腿後內側", "蛙腳推膝": "髖外轉肌", "青蛙趴": "內收肌深層", "趴著靠牆青蛙": "內收肌深層", "趴著靠牆橫劈": "內收肌整體", "扭轉乾坤": "胸椎、腹斜肌", "左右挑水": "腰方肌、腹斜肌（側腰）", "俯身轉體": "胸椎、大腿後側", "左右搖擺": "側腰、背闊肌", "前後繞肩": "肩關節、胸大肌", "上舉下拉": "背闊肌、下斜方肌", "左側繞肩": "肩關節", "右側繞肩": "肩關節", "左側盤棍": "肩膀、手腕協調", "右側盤棍": "肩膀、手腕協調"};
 const RT_NOTE={"rt_neck": ["先躺後站，由小範圍到大範圍、由局部到整合", "旋轉肌有三個動作（躺姿招財貓、肩外旋、坐姿交替轉手），想精簡可以從這類刪"], "rt_core": ["仰臥舉腿最難，放在精神最好的時候", "反向捲腹最簡單，又是骨盆後捲，適合收尾"], "rt_fw_front": ["姿勢相同的排在一起：先躺、再跪、最後坐", "先練前側（髖前、大腿前），後側放最後，坐姿前屈最深收尾"], "rt_fw_side": ["靠牆躺 → 坐 → 趴，由淺到深", "最後三個是趴姿，用手肘撐，臉不要壓到地板"], "rt_stick": ["照影片跟練的一套連續動作，不改順序", "這段期間甩棍子放慢，別打到臉"]};
 function rtInfoShow(R){const sc=$("#scrim");let o=sc.querySelector(".rt-info");if(o)o.remove();
- const seen=new Set(),rows=R.steps.filter(a=>{if(seen.has(a.n))return false;seen.add(a.n);return true}).map((a,i)=>{const b=cdBase(a.n),tag=TAG[b],why=RT_WHY[a.n]||RT_WHY[b],al=ALT[b];
-  return `<div class="rti-r"><span class="rti-n">${i+1}</span><div><b>${fwEsc(a.n)}</b>${tag?`<span class="ftag">${tag}</span>`:""}${why?`<small>${fwEsc(why)}</small>`:""}${al?`<small class="rti-al">加強版：${al.map(fwEsc).join("、")}</small>`:""}</div></div>`}).join("");
+ const seen=new Set(),st=R.steps.filter(a=>{if(seen.has(a.n))return false;seen.add(a.n);return true}),hasAlt=st.some(a=>ALT[cdBase(a.n)]);
+ const rows=`<table class="rti-t"><thead><tr><th>#</th><th>動作</th><th>練什麼</th><th>主要練到</th><th>為什麼放這裡</th>${hasAlt?"<th>加強版</th>":""}</tr></thead><tbody>${st.map((a,i)=>{const b=cdBase(a.n),al=ALT[b];
+  return `<tr><td>${i+1}</td><td><b>${fwEsc(a.n)}</b></td><td>${TAG[b]?`<span class="ftag">${TAG[b]}</span>`:""}</td><td>${fwEsc(RT_MAIN[a.n]||RT_MAIN[b]||"")}</td><td>${fwEsc(RT_WHY[a.n]||RT_WHY[b]||"")}</td>${hasAlt?`<td class="rti-al">${al?al.map(fwEsc).join("<br>"):"—"}</td>`:""}</tr>`}).join("")}</tbody></table>`;
  const nt=RT_NOTE[R.id];
  o=document.createElement("div");o.className="rt-info";o.innerHTML=`<div class="rti-box"><div class="rti-h"><b>${fwEsc(R.n)}・說明</b><button type="button" data-rti="x" aria-label="關閉">×</button></div>${nt?`<ul class="rti-note">${nt.map(t=>`<li>${fwEsc(t)}</li>`).join("")}</ul>`:""}<div class="rti-list">${rows}</div></div>`;
  o.onclick=ev=>{if(ev.target===o||ev.target.closest("[data-rti]")){ev.stopPropagation();o.remove()}else ev.stopPropagation()};sc.appendChild(o)}
